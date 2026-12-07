@@ -43,4 +43,4 @@ COPY --from=frontend /app/public/build /app/public/build
 
 EXPOSE 80
 
-CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=80"]
+CMD ["sh", "/app/docker/start.sh"]
