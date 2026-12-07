@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Buyers\Tables;
 
+use Filament\Actions\ActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -18,7 +21,12 @@ class BuyersTable
                 TextColumn::make('created_at')->label('Зарегистрирован')->dateTime('d.m.Y H:i')->sortable(),
             ])
             ->recordActions([
-                ViewAction::make()->label('Открыть'),
+                ActionGroup::make([
+                    ViewAction::make()->label('Открыть'),
+                    EditAction::make(),
+                    DeleteAction::make()
+                        ->modalDescription('Аккаунт покупателя будет удалён. Его заказы сохранятся.'),
+                ]),
             ]);
     }
 }

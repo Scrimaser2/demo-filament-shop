@@ -2,9 +2,13 @@
 
 namespace App\Filament\Resources\CatalogCategories\Tables;
 
+use App\Modules\Catalog\Infrastructure\Persistence\Eloquent\CategoryModel;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -25,7 +29,13 @@ class CatalogCategoriesTable
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                ActionGroup::make([
+                    ViewAction::make()->label('Открыть'),
+                    EditAction::make(),
+                    DeleteAction::make()
+                        ->disabled(fn (CategoryModel $record): bool => $record->products()->exists())
+                        ->tooltip('Сначала перенесите товары в другую категорию.'),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

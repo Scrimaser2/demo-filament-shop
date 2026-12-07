@@ -31,6 +31,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->authGuard('admin')
+            ->authPasswordBroker('admins')
             ->login()
             ->brandName('Админ-панель')
             ->colors([

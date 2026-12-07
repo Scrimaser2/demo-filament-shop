@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\CatalogCharacteristics\Tables;
 
 use App\Modules\Catalog\Infrastructure\Persistence\Eloquent\CharacteristicModel;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -20,10 +22,13 @@ class CatalogCharacteristicsTable
                 TextColumn::make('position')->label('Позиция')->sortable(),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make()
-                    ->disabled(fn (CharacteristicModel $record): bool => $record->productValues()->exists())
-                    ->tooltip('Сначала удалите характеристику у товаров.'),
+                ActionGroup::make([
+                    ViewAction::make()->label('Открыть'),
+                    EditAction::make(),
+                    DeleteAction::make()
+                        ->disabled(fn (CharacteristicModel $record): bool => $record->productValues()->exists())
+                        ->tooltip('Сначала удалите характеристику у товаров.'),
+                ]),
             ]);
     }
 }

@@ -3,6 +3,13 @@
 @endphp
 
 <div style="width: 100%;">
+    @if ($isDisabled())
+        @if ($getState())
+            <img src="{{ $getState() }}" alt="Изображение товара" style="width: 88px; height: 88px; border-radius: 10px; object-fit: cover;">
+        @else
+            <span>Изображение не выбрано</span>
+        @endif
+    @else
     <button
         type="button"
         onclick="document.getElementById('{{ $galleryId }}').showModal()"
@@ -56,4 +63,5 @@
     <style>
         #{{ $galleryId }}::backdrop { background: rgba(0, 0, 0, .72); }
     </style>
+    @endif
 </div>

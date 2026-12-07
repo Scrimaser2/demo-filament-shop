@@ -15,23 +15,23 @@ defineProps<{
     products: Product[];
 }>();
 
-const heroImage = '/images/construction-delivery.jpg';
+const heroImage = '/images/construction-delivery-v2.png';
 </script>
 
 <template>
     <Head title="Строительные материалы — купить с доставкой" />
     <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <section
-            class="mt-5 grid overflow-hidden rounded-xl border border-[#e5e7e8] bg-[#f2f3f0] md:min-h-[350px] md:grid-cols-[1.05fr_.95fr]"
+            class="mt-5 grid overflow-hidden rounded-xl border border-[#e5e7e8] bg-[#f2f3f0] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]"
         >
             <div
-                class="flex flex-col items-start justify-center px-6 py-9 sm:px-10 md:py-12 lg:px-14"
+                class="flex flex-col items-start justify-center px-6 py-8 sm:px-10 lg:px-8 xl:px-12 xl:py-10"
             >
                 <p class="text-sm font-semibold text-[#8a6400]">
                     Строй на совесть.
                 </p>
                 <h1
-                    class="mt-3 max-w-xl text-3xl leading-tight font-bold tracking-[-.03em] sm:text-4xl lg:text-[42px]"
+                    class="mt-3 max-w-xl text-3xl leading-tight font-bold tracking-[-.03em] sm:text-4xl xl:text-[42px]"
                 >
                     Всё для строительства и ремонта — в одном магазине
                 </h1>
@@ -46,24 +46,21 @@ const heroImage = '/images/construction-delivery.jpg';
                     class="mt-6 inline-flex items-center gap-3 rounded-lg bg-[#F6B51D] px-5 py-3 text-sm font-bold text-[#181818] transition hover:bg-[#e3a70e]"
                     >Перейти в каталог <ArrowRight :size="17"
                 /></Link>
-            </div>
-            <div class="relative h-56 md:h-[350px]">
-                <img
-                    :src="heroImage"
-                    alt="Строительные работы на объекте"
-                    class="absolute inset-0 size-full object-cover"
-                />
-                <div
-                    class="absolute inset-0 bg-gradient-to-r from-[#f2f3f0]/15 to-transparent"
-                ></div>
-                <div
-                    class="absolute bottom-5 left-5 rounded-lg bg-white px-4 py-3 shadow-md sm:bottom-7 sm:left-7"
-                >
+                <div class="mt-5 rounded-lg bg-white px-4 py-3">
                     <p class="text-xs text-[#687073]">Заказ для стройки?</p>
                     <p class="mt-0.5 text-sm font-bold">
                         Поможем рассчитать материалы
                     </p>
                 </div>
+            </div>
+            <div class="relative min-w-0 lg:min-h-[350px]">
+                <img
+                    :src="heroImage"
+                    alt="Строительные работы на объекте"
+                    width="1672"
+                    height="941"
+                    class="block h-auto w-full lg:absolute lg:inset-0 lg:h-full lg:object-cover lg:object-[65%_center]"
+                />
             </div>
         </section>
 

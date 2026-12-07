@@ -16,7 +16,7 @@ Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.in
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/orders/{number}', [CheckoutController::class, 'show'])->name('orders.show');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth:customer', 'verified:customer'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 });
 

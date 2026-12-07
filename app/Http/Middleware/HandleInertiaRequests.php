@@ -41,7 +41,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user('customer'),
             ],
             'cartQuantity' => fn () => app(CartStore::class)->get()->quantity(),
             'storefrontCategories' => fn () => $request->routeIs('home', 'catalog.*', 'cart.*', 'checkout.*', 'orders.*')

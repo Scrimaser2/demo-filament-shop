@@ -11,7 +11,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
@@ -35,13 +34,6 @@ defineProps<{
     >
         {{ status }}
     </div>
-
-    <PasskeyVerify
-        label="Войти с ключом доступа"
-        loading-label="Проверяем ключ доступа…"
-        separator="или войдите по электронной почте"
-        button-class="!border-[#c9cdcf] !bg-white !text-[#181818] hover:!bg-[#F4F4F4]"
-    />
 
     <Form
         v-bind="store.form()"
