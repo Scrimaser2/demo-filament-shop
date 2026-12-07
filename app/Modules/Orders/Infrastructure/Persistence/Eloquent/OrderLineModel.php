@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Orders\Infrastructure\Persistence\Eloquent;
 
+use App\Modules\Catalog\Infrastructure\Persistence\Eloquent\ProductModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,5 +28,11 @@ final class OrderLineModel extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(OrderModel::class, 'order_id');
+    }
+
+    /** @return BelongsTo<ProductModel, $this> */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(ProductModel::class, 'product_id');
     }
 }

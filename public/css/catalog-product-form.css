@@ -1,0 +1,38 @@
+/* Keep characteristic fields side by side below Filament's table breakpoint. */
+.catalog-product-characteristics.fi-fo-table-repeater > table {
+    display: table;
+    table-layout: fixed;
+    background: transparent;
+    box-shadow: none;
+}
+
+.catalog-product-characteristics.fi-fo-table-repeater > table > thead {
+    display: table-header-group;
+}
+
+.catalog-product-characteristics.fi-fo-table-repeater > table > tbody {
+    display: table-row-group;
+}
+
+.catalog-product-characteristics.fi-fo-table-repeater > table > tbody > tr {
+    display: table-row;
+    padding: 0;
+}
+
+.catalog-product-characteristics.fi-fo-table-repeater > table > thead > tr > th {
+    background: transparent;
+    border: 0;
+    padding: 0 0.375rem 0.375rem;
+    text-align: start;
+    white-space: normal;
+}
+
+.catalog-product-characteristics.fi-fo-table-repeater > table > thead > tr > th.fi-fo-table-repeater-empty-header-cell {
+    width: 2.5rem;
+}
+
+.catalog-product-characteristics.fi-fo-table-repeater > table > tbody > tr > td {
+    display: table-cell;
+    padding: 0.375rem;
+    vertical-align: top;
+}

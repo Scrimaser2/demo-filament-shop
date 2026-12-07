@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Modules\Cart\Application\Contracts\CartStore;
+use App\Modules\Catalog\Application\Contracts\CatalogQueries;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +44,9 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'cartQuantity' => fn () => app(CartStore::class)->get()->quantity(),
+            'storefrontCategories' => fn () => $request->routeIs('home', 'catalog.*', 'cart.*', 'checkout.*', 'orders.*')
+                ? app(CatalogQueries::class)->categories()
+                : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

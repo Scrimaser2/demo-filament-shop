@@ -4,6 +4,8 @@ namespace App\Filament\Resources\OrderModels;
 
 use App\Filament\Resources\OrderModels\Pages\ListOrderModels;
 use App\Filament\Resources\OrderModels\Pages\ViewOrderModel;
+use App\Filament\Resources\OrderModels\Pages\CreateOrderModel;
+use App\Filament\Resources\OrderModels\Schemas\OrderModelForm;
 use App\Filament\Resources\OrderModels\Schemas\OrderModelInfolist;
 use App\Filament\Resources\OrderModels\Tables\OrderModelsTable;
 use App\Modules\Orders\Infrastructure\Persistence\Eloquent\OrderModel;
@@ -27,6 +29,11 @@ class OrderModelResource extends Resource
 
     protected static ?string $pluralModelLabel = 'заказы';
 
+    public static function form(Schema $schema): Schema
+    {
+        return OrderModelForm::configure($schema);
+    }
+
     public static function infolist(Schema $schema): Schema
     {
         return OrderModelInfolist::configure($schema);
@@ -48,6 +55,7 @@ class OrderModelResource extends Resource
     {
         return [
             'index' => ListOrderModels::route('/'),
+            'create' => CreateOrderModel::route('/create'),
             'view' => ViewOrderModel::route('/{record}'),
         ];
     }

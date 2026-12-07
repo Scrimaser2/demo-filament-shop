@@ -17,7 +17,7 @@ class CatalogCategoryForm
     {
         return $schema
             ->components([
-                Section::make('Категория')->columns(2)->schema([
+                Section::make('Категория')->columnSpanFull()->columns(2)->schema([
                     TextInput::make('name')
                         ->label('Название')
                         ->required()
@@ -32,7 +32,11 @@ class CatalogCategoryForm
                         ->helperText('Сформируется из названия при сохранении.'),
                     Select::make('parent_id')->label('Родительская категория')->relationship('parent', 'name')->searchable()->preload(),
                     TextInput::make('position')->label('Позиция')->numeric()->integer()->minValue(0)->default(0)->required(),
-                    Textarea::make('description')->label('Описание')->rows(4)->columnSpanFull(),
+                    Textarea::make('description')
+                        ->label('Описание')
+                        ->rows(4)
+                        ->dehydrateStateUsing(fn (?string $state): string => $state ?? '')
+                        ->columnSpanFull(),
                     Toggle::make('published')->label('Опубликована')->default(true),
                 ]),
             ]);

@@ -6,6 +6,7 @@ namespace App\Modules\Catalog\Application\DTO;
 
 final readonly class ProductCard
 {
+    /** @param list<array{name: string, value: string, unit: ?string}> $characteristics */
     public function __construct(
         public int $id,
         public string $name,
@@ -19,5 +20,7 @@ final readonly class ProductCard
         public int $stock,
         public ?string $image,
         public bool $featured,
+        public ?string $brand = null,
+        public array $characteristics = [],
     ) {}
 }

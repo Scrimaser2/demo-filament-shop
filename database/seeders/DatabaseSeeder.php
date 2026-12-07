@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call(CatalogProductImagesSeeder::class);
 
         if (! app()->environment('production')) {
+            $this->call(BuyerSeeder::class);
             $this->call(OrderChartSeeder::class);
 
             User::query()->firstOrCreate([

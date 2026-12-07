@@ -24,11 +24,15 @@ final class StorefrontCatalogTest extends TestCase
     public function test_catalog_filters_by_category_and_hides_unpublished_products(): void
     {
         $this->seed(CatalogSeeder::class);
+        $category = DB::table('catalog_categories')->where('name', 'Инструменты')->first();
+        $productId = DB::table('catalog_products')->where('category_id', $category->id)->min('id');
+        DB::table('catalog_products')->where('id', $productId)->update(['published' => false]);
 
-        $this->get(route('catalog.index', ['category' => 'tools']))
+        $this->get(route('catalog.index', ['category' => $category->slug]))
             ->assertOk()->assertInertia(fn ($page) => $page
             ->component('storefront/Catalog')
-            ->has('products', 8)
+            ->where('storefrontCategories.3.slug', $category->slug)
+            ->has('products', 5)
             ->where('products.0.category', 'Инструменты'));
     }
 

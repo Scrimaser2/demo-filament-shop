@@ -6,6 +6,7 @@ namespace App\Modules\Catalog\Infrastructure\Persistence\Eloquent;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -15,6 +16,7 @@ use Illuminate\Support\Str;
  * @property string $sku
  * @property string $description
  * @property int $category_id
+ * @property int|null $brand_id
  * @property int $price_minor
  * @property int|null $old_price_minor
  * @property string $currency
@@ -24,13 +26,14 @@ use Illuminate\Support\Str;
  * @property bool $published
  * @property bool $featured
  * @property-read CategoryModel $category
+ * @property-read BrandModel|null $brand
  */
 final class ProductModel extends Model
 {
     protected $table = 'catalog_products';
 
     protected $fillable = [
-        'name', 'slug', 'sku', 'description', 'category_id', 'price_minor', 'old_price_minor',
+        'name', 'slug', 'sku', 'description', 'category_id', 'brand_id', 'price_minor', 'old_price_minor',
         'currency', 'unit', 'stock', 'image', 'published', 'featured',
     ];
 
@@ -72,5 +75,17 @@ final class ProductModel extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(CategoryModel::class, 'category_id');
+    }
+
+    /** @return BelongsTo<BrandModel, $this> */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(BrandModel::class, 'brand_id');
+    }
+
+    /** @return HasMany<ProductCharacteristicModel, $this> */
+    public function characteristicValues(): HasMany
+    {
+        return $this->hasMany(ProductCharacteristicModel::class, 'product_id');
     }
 }

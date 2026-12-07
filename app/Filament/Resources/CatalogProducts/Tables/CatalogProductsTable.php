@@ -21,6 +21,7 @@ class CatalogProductsTable
                 TextColumn::make('name')->label('Товар')->searchable()->sortable()->limit(42),
                 TextColumn::make('sku')->label('Артикул')->searchable(),
                 TextColumn::make('category.name')->label('Категория')->sortable(),
+                TextColumn::make('brand.name')->label('Бренд')->placeholder('—')->sortable(),
                 TextColumn::make('price_minor')->label('Цена')->numeric()->sortable()
                     ->formatStateUsing(fn (int $state): string => number_format($state / 100, 2, ',', ' ').' ₽'),
                 TextColumn::make('stock')->label('Остаток')->sortable(),

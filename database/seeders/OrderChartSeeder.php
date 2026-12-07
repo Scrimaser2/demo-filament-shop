@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Modules\Catalog\Infrastructure\Persistence\Eloquent\ProductModel;
 use App\Modules\Orders\Domain\Enums\OrderStatus;
 use App\Modules\Orders\Infrastructure\Persistence\Eloquent\OrderModel;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -26,9 +27,18 @@ final class OrderChartSeeder extends Seeder
             return;
         }
 
-        $customerNames = ['Александр Петров', 'Мария Иванова', 'Сергей Смирнов', 'Анна Кузнецова', 'Дмитрий Волков'];
+        $customers = User::query()
+            ->whereIn('email', collect(range(1, 20))->map(fn (int $number) => 'customer'.$number.'@example.test'))
+            ->get()
+            ->keyBy('email');
 
-        DB::transaction(function () use ($products, $customerNames): void {
+        if ($customers->isEmpty()) {
+            $this->command?->warn('Нет демонстрационных покупателей. Сначала запустите BuyerSeeder.');
+
+            return;
+        }
+
+        DB::transaction(function () use ($products, $customers): void {
             for ($daysAgo = 29; $daysAgo >= 0; $daysAgo--) {
                 $date = today()->subDays($daysAgo);
                 $dailyOrderCount = (($date->dayOfYear * 7 + $date->dayOfWeek) % 9 === 0)
@@ -40,13 +50,21 @@ final class OrderChartSeeder extends Seeder
                     $product = $products[($daysAgo + $sequence) % $products->count()];
                     $quantity = (($daysAgo + $sequence) % 3) + 1;
                     $createdAt = $date->copy()->setTime(9 + (($daysAgo + $sequence * 3) % 10), ($sequence * 13) % 60);
+                    $customerNumber = (($daysAgo + $sequence) % 20) + 1;
+                    $customerEmail = 'customer'.$customerNumber.'@example.test';
+                    $customer = $customers->get($customerEmail);
+
+                    if ($customer === null) {
+                        continue;
+                    }
 
                     $order = OrderModel::query()->firstOrCreate(
                         ['idempotency_key' => $idempotencyKey],
                         [
                             'number' => 'D'.strtoupper(substr($idempotencyKey, 0, 12)),
-                            'customer_name' => $customerNames[($daysAgo + $sequence) % count($customerNames)],
-                            'email' => 'customer'.(($daysAgo + $sequence) % 20 + 1).'@example.test',
+                            'customer_name' => $customer->name,
+                            'email' => $customer->email,
+                            'user_id' => $customer->id,
                             'phone' => sprintf('+7 900 000-%02d-%02d', $daysAgo % 100, $sequence % 100),
                             'address' => 'Москва, демонстрационный адрес, дом '.(($daysAgo + $sequence) % 90 + 1),
                             'currency' => 'RUB',
@@ -56,6 +74,16 @@ final class OrderChartSeeder extends Seeder
                     );
 
                     if (! $order->wasRecentlyCreated) {
+                        $order->forceFill([
+                            'user_id' => $customer->id,
+                            'customer_name' => $customer->name,
+                            'email' => $customer->email,
+                        ]);
+
+                        if ($order->isDirty(['user_id', 'customer_name', 'email'])) {
+                            $order->saveQuietly();
+                        }
+
                         continue;
                     }
 

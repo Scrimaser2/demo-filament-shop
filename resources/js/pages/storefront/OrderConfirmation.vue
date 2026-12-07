@@ -11,7 +11,6 @@ defineProps<{
         lines: {
             name: string;
             sku: string;
-            unit: string;
             priceMinor: number;
             quantity: number;
         }[];
@@ -57,7 +56,7 @@ const money = (minor: number) =>
                 class="flex justify-between gap-4 border-b border-black/5 py-4 text-sm"
             >
                 <span
-                    >{{ line.name }} × {{ line.quantity }} {{ line.unit }}</span
+                    >{{ line.name }} × {{ line.quantity }}</span
                 ><strong>{{ money(line.priceMinor * line.quantity) }}</strong>
             </div>
             <div class="mt-6 text-sm">

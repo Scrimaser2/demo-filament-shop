@@ -52,7 +52,9 @@ const addToCart = () =>
                 <div v-else class="size-full" :style="catalogProductImageStyle(product)" role="img" :aria-label="product.name"></div>
             </div>
             <div class="flex flex-col">
-                <p class="text-xs text-[#858b8d]">Артикул: {{ product.sku }}</p>
+                <p class="text-xs text-[#858b8d]">
+                    Артикул: {{ product.sku }}<span v-if="product.brand"> · {{ product.brand }}</span>
+                </p>
                 <h1
                     class="mt-2 text-3xl leading-tight font-bold tracking-tight sm:text-[34px]"
                 >
@@ -73,7 +75,7 @@ const addToCart = () =>
                         "
                         >{{
                             product.stock
-                                ? `В наличии: ${product.stock} ${product.unit}`
+                                ? `В наличии: ${product.stock}`
                                 : 'Нет в наличии'
                         }}</span
                     >
@@ -87,9 +89,6 @@ const addToCart = () =>
                     </p>
                     <p class="mt-0.5 text-3xl font-bold">
                         {{ price(product.price) }} ₽
-                        <span class="text-sm font-normal text-[#687073]"
-                            >/ {{ product.unit }}</span
-                        >
                     </p>
                     <div class="mt-5 flex flex-wrap items-center gap-3">
                         <label class="text-xs font-medium text-[#686f71]"
@@ -131,7 +130,7 @@ const addToCart = () =>
                         <div>
                             <p class="text-xs text-[#737a7c]">Остаток</p>
                             <p class="mt-0.5 text-sm font-semibold">
-                                {{ product.stock }} {{ product.unit }}
+                                {{ product.stock }}
                             </p>
                         </div>
                     </div>
@@ -143,6 +142,24 @@ const addToCart = () =>
                         ремонтных работ. Перед началом работ ознакомьтесь с
                         рекомендациями производителя.
                     </p>
+                </div>
+                <div
+                    v-if="product.characteristics?.length"
+                    class="mt-6 border-t border-[#e4e6e7] pt-5"
+                >
+                    <h2 class="text-base font-bold">Характеристики</h2>
+                    <dl class="mt-3 divide-y divide-[#e4e6e7]">
+                        <div
+                            v-for="characteristic in product.characteristics"
+                            :key="characteristic.name"
+                            class="flex justify-between gap-4 py-2.5 text-sm"
+                        >
+                            <dt class="text-[#737a7c]">{{ characteristic.name }}</dt>
+                            <dd class="text-right font-medium text-[#181818]">
+                                {{ characteristic.value }}<span v-if="characteristic.unit"> {{ characteristic.unit }}</span>
+                            </dd>
+                        </div>
+                    </dl>
                 </div>
             </div>
         </div>

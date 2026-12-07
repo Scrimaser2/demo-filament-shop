@@ -11,7 +11,9 @@ import {
 } from '@lucide/vue';
 import BrandLogo from '@/components/storefront/BrandLogo.vue';
 
-const page = usePage();
+const page = usePage<{
+    storefrontCategories: { id: number; slug: string; name: string }[];
+}>();
 const user = computed(() => page.props.auth.user ?? null);
 const cartQuantity = computed(() => Number(page.props.cartQuantity ?? 0));
 </script>
@@ -97,30 +99,13 @@ const cartQuantity = computed(() => Number(page.props.cartQuantity ?? 0));
                 class="mx-auto hidden max-w-[1320px] items-center gap-7 overflow-x-auto px-4 pb-3 text-sm sm:px-6 md:flex lg:px-8"
             >
                 <Link
-                    href="/catalog?category=building-materials"
+                    v-for="category in page.props.storefrontCategories"
+                    :key="category.id"
+                    href="/catalog"
+                    :data="{ category: category.slug }"
                     class="whitespace-nowrap hover:text-[#8a6400]"
-                    >Стройматериалы</Link
-                ><Link
-                    href="/catalog?category=dry-mixes"
-                    class="whitespace-nowrap hover:text-[#8a6400]"
-                    >Сухие смеси</Link
-                ><Link
-                    href="/catalog?category=paints"
-                    class="whitespace-nowrap hover:text-[#8a6400]"
-                    >Краски и грунтовки</Link
-                ><Link
-                    href="/catalog?category=tools"
-                    class="whitespace-nowrap hover:text-[#8a6400]"
-                    >Инструменты</Link
-                ><Link
-                    href="/catalog?category=fasteners"
-                    class="whitespace-nowrap hover:text-[#8a6400]"
-                    >Крепеж</Link
-                ><Link
-                    href="/catalog?category=insulation"
-                    class="whitespace-nowrap hover:text-[#8a6400]"
-                    >Теплоизоляция</Link
-                ><a
+                >{{ category.name }}</Link>
+                <a
                     href="#delivery"
                     class="whitespace-nowrap text-[#646a6c] hover:text-[#8a6400]"
                     >Доставка</a

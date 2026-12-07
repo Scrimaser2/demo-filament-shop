@@ -10,7 +10,8 @@ class CatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(CatalogUnitSeeder::class);
+        $this->call(CatalogBrandSeeder::class);
+        $this->call(CatalogCharacteristicSeeder::class);
 
         $categories = [
             ['Стройматериалы', 'building-materials', 'Материалы для надежной основы и возведения стен.'],
@@ -57,6 +58,18 @@ class CatalogSeeder extends Seeder
             $categoryIds[$seedKey] = DB::table('catalog_categories')->where('name', $name)->value('id');
         }
 
+        $brandNamesByProduct = [
+            'Цемрос', 'Bonolit', 'Braer', 'Карьерные материалы', 'ЛСР', 'Северсталь',
+            'Knauf', 'Основит', 'Ceresit', 'Knauf', 'Weber', 'Ceresit',
+            'Dulux', 'Tikkurila', 'Hammerite', 'Ceresit', 'Tikkurila', 'Neomid',
+            'Makita', 'Bosch', 'Matrix', 'Gross', 'Stayer', 'Matrix',
+            'Tech-KREP', 'Зубр', 'Tech-KREP', 'Зубр', 'Tech-KREP', 'Tech-KREP',
+            'Rockwool', 'Rockwool', 'Пеноплэкс', 'Пеноплэкс', 'Изоспан', 'Технониколь',
+            'Теплоформ', 'Шуманет', 'Knauf', 'Knauf', 'Gyproc', 'Свеза',
+            'Kronospan', 'Леспром', 'Stayer', 'Knauf', 'Kudo', 'Soudal',
+        ];
+        $brandIds = DB::table('catalog_brands')->pluck('id', 'name');
+
         foreach ($products as $index => [$name, $unit, $price]) {
             $slug = Str::slug($name);
             $categorySlug = match (true) {
@@ -69,13 +82,17 @@ class CatalogSeeder extends Seeder
                 default => 'building-materials',
             };
             $categoryId = $categoryIds[$categorySlug];
+            $sku = sprintf('DEMO-%03d', $index + 1);
             DB::table('catalog_products')->updateOrInsert(['sku' => sprintf('DEMO-%03d', $index + 1)], [
                 'name' => $name, 'slug' => $slug, 'description' => $name.' для профессионального и домашнего ремонта. Надежное качество и удобная доставка.',
-                'category_id' => $categoryId, 'price_minor' => $price, 'old_price_minor' => $index % 5 === 0 ? $price + 15000 : null,
+                'category_id' => $categoryId, 'brand_id' => $brandIds->get($brandNamesByProduct[$index]),
+                'price_minor' => $price, 'old_price_minor' => $index % 5 === 0 ? $price + 15000 : null,
                 'currency' => 'RUB', 'unit' => $unit, 'stock' => 5 + (($index * 7) % 46),
                 'image' => sprintf('/images/products/DEMO-%03d.jpg', $index + 1), 'published' => true, 'featured' => $index % 6 === 0,
                 'updated_at' => now(), 'created_at' => now(),
             ]);
         }
+
+        $this->call(CatalogProductCharacteristicsSeeder::class);
     }
 }

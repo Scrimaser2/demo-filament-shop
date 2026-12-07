@@ -13,10 +13,11 @@ export type Product = {
     category: string;
     price: number;
     oldPrice: number | null;
-    unit: string;
     stock: number;
     image: string | null;
     featured: boolean;
+    brand?: string | null;
+    characteristics?: { name: string; value: string; unit: string | null }[];
 };
 
 const props = defineProps<{ product: Product }>();
@@ -93,9 +94,6 @@ watch(
                     </p>
                     <p class="text-xl leading-6 font-bold">
                         {{ price(product.price) }} ₽
-                    </p>
-                    <p class="text-[11px] text-[#777e80]">
-                        за {{ product.unit }}
                     </p>
                 </div>
                 <button

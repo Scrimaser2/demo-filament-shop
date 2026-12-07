@@ -75,7 +75,9 @@ final class EloquentCatalogQueries implements CatalogQueries
     /** @return Builder<ProductModel> */
     private function baseQuery(): Builder
     {
-        return ProductModel::query()->with('category')->where('published', true);
+        return ProductModel::query()
+            ->with(['category', 'brand', 'characteristicValues.characteristic'])
+            ->where('published', true);
     }
 
     private function card(ProductModel $product): ProductCard
@@ -84,6 +86,15 @@ final class EloquentCatalogQueries implements CatalogQueries
             $product->id, $product->name, $product->slug, $product->sku, $product->description,
             $product->category->name, $product->price_minor, $product->old_price_minor,
             $product->unit, $product->stock, $product->image, $product->featured,
+            $product->brand?->name,
+            $product->characteristicValues
+                ->map(fn (ProductCharacteristicModel $value): array => [
+                    'name' => $value->characteristic->name,
+                    'value' => $value->value,
+                    'unit' => $value->characteristic->unit,
+                ])
+                ->values()
+                ->all(),
         );
     }
 }

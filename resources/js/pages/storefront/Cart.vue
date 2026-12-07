@@ -7,7 +7,6 @@ defineProps<{
         slug: string;
         priceMinor: number;
         currency: string;
-        unit: string;
         quantity: number;
     }[];
     totalMinor: number;
@@ -56,7 +55,7 @@ const remove = (id: number) =>
                             >{{ item.name }}</Link
                         >
                         <p class="mt-1 text-xs text-[#888]">
-                            {{ money(item.priceMinor) }} / {{ item.unit }}
+                            {{ money(item.priceMinor) }}
                         </p>
                     </div>
                     <label class="flex items-center gap-2 text-xs text-[#777]"
