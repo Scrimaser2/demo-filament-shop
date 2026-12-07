@@ -12,5 +12,6 @@ final readonly class CheckoutDetails
         public string $email,
         public string $phone,
         public string $address,
+        public ?int $userId = null,
     ) {}
 }

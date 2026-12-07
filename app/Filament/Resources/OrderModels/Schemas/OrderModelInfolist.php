@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\OrderModels\Schemas;
 
+use App\Modules\Orders\Domain\Enums\OrderStatus;
 use App\Modules\Orders\Infrastructure\Persistence\Eloquent\OrderModel as OrderRecord;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -15,7 +16,9 @@ class OrderModelInfolist
             ->components([
                 Section::make('Заказ')->columns(2)->schema([
                     TextEntry::make('number')->label('Номер'),
-                    TextEntry::make('status')->label('Статус')->badge(),
+                    TextEntry::make('user.name')->label('Покупатель')->placeholder('Гость'),
+                    TextEntry::make('status')->label('Статус')->badge()
+                        ->formatStateUsing(fn (OrderStatus $state): string => $state->label()),
                     TextEntry::make('customer_name')->label('Клиент'),
                     TextEntry::make('email')->label('Почта'),
                     TextEntry::make('phone')->label('Телефон'),

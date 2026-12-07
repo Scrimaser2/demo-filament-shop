@@ -6,6 +6,7 @@ namespace App\Modules\Catalog\Infrastructure\Persistence\Eloquent;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -32,6 +33,35 @@ final class ProductModel extends Model
         'name', 'slug', 'sku', 'description', 'category_id', 'price_minor', 'old_price_minor',
         'currency', 'unit', 'stock', 'image', 'published', 'featured',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $product): void {
+            if (! filled($product->name)) {
+                return;
+            }
+
+            $baseSlug = Str::slug($product->name);
+            $slug = $baseSlug;
+            $suffix = 2;
+
+            while (true) {
+                $query = static::query()->where('slug', $slug);
+
+                if ($product->exists) {
+                    $query->where($product->getKeyName(), '!=', $product->getKey());
+                }
+
+                if (! $query->exists()) {
+                    break;
+                }
+
+                $slug = $baseSlug.'-'.$suffix++;
+            }
+
+            $product->slug = $slug;
+        });
+    }
 
     protected function casts(): array
     {

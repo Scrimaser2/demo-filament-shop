@@ -16,8 +16,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(CatalogSeeder::class);
+        $this->call(CatalogProductImagesSeeder::class);
 
         if (! app()->environment('production')) {
+            $this->call(OrderChartSeeder::class);
+
             User::query()->firstOrCreate([
                 'email' => 'admin@example.test',
             ], [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Orders\Domain\Entities;
 
+use App\Modules\Orders\Domain\Enums\OrderStatus;
 use DomainException;
 
 final readonly class Order
@@ -19,7 +20,7 @@ final readonly class Order
         public string $address,
         public array $lines,
         public int $totalMinor,
-        public string $status = 'new',
+        public OrderStatus $status = OrderStatus::New,
     ) {
         if (trim($customerName) === '' || trim($email) === '' || trim($phone) === '' || trim($address) === '') {
             throw new DomainException('Order customer details are required.');

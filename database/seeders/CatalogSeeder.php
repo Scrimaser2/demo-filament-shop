@@ -10,6 +10,8 @@ class CatalogSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(CatalogUnitSeeder::class);
+
         $categories = [
             ['Стройматериалы', 'building-materials', 'Материалы для надежной основы и возведения стен.'],
             ['Сухие смеси', 'dry-mixes', 'Штукатурки, клеи и смеси для отделки.'],
@@ -45,11 +47,14 @@ class CatalogSeeder extends Seeder
             ['Пена монтажная профессиональная', 'баллон 750 мл', 35900], ['Герметик силиконовый', 'картридж 280 мл', 29900],
         ];
 
-        foreach ($categories as $position => [$name, $slug, $description]) {
-            DB::table('catalog_categories')->updateOrInsert(['slug' => $slug], [
-                'name' => $name, 'description' => $description, 'position' => $position + 1,
+        $categoryIds = [];
+
+        foreach ($categories as $position => [$name, $seedKey, $description]) {
+            DB::table('catalog_categories')->updateOrInsert(['name' => $name], [
+                'slug' => Str::slug($name), 'description' => $description, 'position' => $position + 1,
                 'parent_id' => null, 'published' => true, 'updated_at' => now(), 'created_at' => now(),
             ]);
+            $categoryIds[$seedKey] = DB::table('catalog_categories')->where('name', $name)->value('id');
         }
 
         foreach ($products as $index => [$name, $unit, $price]) {
@@ -63,12 +68,12 @@ class CatalogSeeder extends Seeder
                 $index < 38 => 'insulation',
                 default => 'building-materials',
             };
-            $categoryId = DB::table('catalog_categories')->where('slug', $categorySlug)->value('id');
+            $categoryId = $categoryIds[$categorySlug];
             DB::table('catalog_products')->updateOrInsert(['sku' => sprintf('DEMO-%03d', $index + 1)], [
                 'name' => $name, 'slug' => $slug, 'description' => $name.' для профессионального и домашнего ремонта. Надежное качество и удобная доставка.',
                 'category_id' => $categoryId, 'price_minor' => $price, 'old_price_minor' => $index % 5 === 0 ? $price + 15000 : null,
                 'currency' => 'RUB', 'unit' => $unit, 'stock' => 5 + (($index * 7) % 46),
-                'image' => null, 'published' => true, 'featured' => $index % 6 === 0,
+                'image' => sprintf('/images/products/DEMO-%03d.jpg', $index + 1), 'published' => true, 'featured' => $index % 6 === 0,
                 'updated_at' => now(), 'created_at' => now(),
             ]);
         }

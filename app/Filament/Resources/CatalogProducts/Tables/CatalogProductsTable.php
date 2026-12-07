@@ -7,8 +7,10 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CatalogProductsTable
 {
@@ -27,6 +29,12 @@ class CatalogProductsTable
             ])
             ->filters([
                 SelectFilter::make('category')->label('Категория')->relationship('category', 'name'),
+                Filter::make('showcase')
+                    ->label('Товары на витрине')
+                    ->query(fn (Builder $query): Builder => $query->where('published', true)),
+                Filter::make('low_stock')
+                    ->label('Низкий остаток')
+                    ->query(fn (Builder $query): Builder => $query->where('published', true)->whereBetween('stock', [1, 5])),
                 SelectFilter::make('published')->label('Статус')->options([true => 'Опубликован', false => 'Черновик']),
             ])
             ->recordActions([

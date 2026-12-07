@@ -55,7 +55,7 @@ final class CheckoutController extends Controller
 
         try {
             $order = $placeOrder->execute(new CheckoutDetails(
-                $key, $data['name'], $data['email'], $data['phone'], $data['address'],
+                $key, $data['name'], $data['email'], $data['phone'], $data['address'], $request->user()?->id,
             ));
         } catch (DomainException $exception) {
             throw ValidationException::withMessages(['order' => $exception->getMessage()]);

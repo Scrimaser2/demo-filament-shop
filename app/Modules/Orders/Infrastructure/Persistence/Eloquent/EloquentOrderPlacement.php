@@ -50,6 +50,7 @@ final class EloquentOrderPlacement implements OrderPlacement
             $order = new Order(null, $number, $details->idempotencyKey, $details->customerName, $details->email,
                 $details->phone, $details->address, $lines, $total);
             $model = OrderModel::query()->create([
+                'user_id' => $details->userId,
                 'number' => $order->number,
                 'idempotency_key' => $order->idempotencyKey,
                 'customer_name' => $order->customerName,
