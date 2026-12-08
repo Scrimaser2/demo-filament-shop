@@ -34,8 +34,7 @@ final class EloquentCatalogQueries implements CatalogQueries
         string $sort = 'popular',
         int $page = 1,
         int $perPage = 12,
-    ): ProductListing
-    {
+    ): ProductListing {
         $query = $this->baseQuery();
 
         if ($category !== null) {
@@ -72,6 +71,30 @@ final class EloquentCatalogQueries implements CatalogQueries
         return $product ? $this->card($product) : null;
     }
 
+    public function productForPreview(int $id): ?ProductCard
+    {
+        $product = ProductModel::query()
+            ->with(['category', 'brand', 'characteristicValues.characteristic'])
+            ->find($id);
+
+        return $product ? $this->card($product) : null;
+    }
+
+    public function productPreviewOptions(): array
+    {
+        return [
+            'categories' => CategoryModel::query()->orderBy('name')->pluck('name', 'id')->all(),
+            'brands' => BrandModel::query()->orderBy('name')->pluck('name', 'id')->all(),
+            'characteristics' => CharacteristicModel::query()
+                ->orderBy('name')
+                ->get(['id', 'name', 'unit'])
+                ->mapWithKeys(fn (CharacteristicModel $characteristic): array => [
+                    $characteristic->id => ['name' => $characteristic->name, 'unit' => $characteristic->unit],
+                ])
+                ->all(),
+        ];
+    }
+
     /** @return Builder<ProductModel> */
     private function baseQuery(): Builder
     {
@@ -95,6 +118,8 @@ final class EloquentCatalogQueries implements CatalogQueries
                 ])
                 ->values()
                 ->all(),
+            $product->meta_title,
+            $product->meta_description,
         );
     }
 }

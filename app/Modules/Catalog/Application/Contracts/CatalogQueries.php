@@ -24,4 +24,9 @@ interface CatalogQueries
     ): ProductListing;
 
     public function product(string $slug): ?ProductCard;
+
+    public function productForPreview(int $id): ?ProductCard;
+
+    /** @return array{categories: array<int, string>, brands: array<int, string>, characteristics: array<int, array{name: string, unit: ?string}>} */
+    public function productPreviewOptions(): array;
 }

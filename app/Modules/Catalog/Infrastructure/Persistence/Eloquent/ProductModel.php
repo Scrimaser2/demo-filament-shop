@@ -35,16 +35,17 @@ final class ProductModel extends Model
     protected $fillable = [
         'name', 'slug', 'sku', 'description', 'category_id', 'brand_id', 'price_minor', 'old_price_minor',
         'currency', 'unit', 'stock', 'image', 'published', 'featured',
+        'meta_title', 'meta_description',
     ];
 
     protected static function booted(): void
     {
-        static::saving(function (self $product): void {
+        self::saving(function (self $product): void {
             if (! filled($product->name)) {
                 return;
             }
 
-            $baseSlug = Str::slug($product->name);
+            $baseSlug = Str::slug(filled($product->slug) ? $product->slug : $product->name);
             $slug = $baseSlug;
             $suffix = 2;
 

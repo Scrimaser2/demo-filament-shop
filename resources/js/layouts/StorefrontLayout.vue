@@ -13,9 +13,11 @@ import BrandLogo from '@/components/storefront/BrandLogo.vue';
 
 const page = usePage<{
     storefrontCategories: { id: number; slug: string; name: string }[];
+    preview?: boolean;
 }>();
 const user = computed(() => page.props.auth.user ?? null);
 const cartQuantity = computed(() => Number(page.props.cartQuantity ?? 0));
+const previewMode = computed(() => page.props.preview === true);
 </script>
 
 <template>
@@ -33,15 +35,13 @@ const cartQuantity = computed(() => Number(page.props.cartQuantity ?? 0));
                 <div class="flex items-center gap-4">
                     <span class="hidden sm:inline"
                         >Ежедневно с 9:00 до 20:00</span
-                    ><a
-                        href="tel:+78005553535"
-                        class="font-semibold text-white"
+                    ><a href="tel:+78005553535" class="font-semibold text-white"
                         >8 800 555-35-35</a
                     >
                 </div>
             </div>
         </div>
-        <header class="border-b border-[#e5e7e8] bg-white">
+        <header class="border-b border-[#e5e7e8] bg-white" :inert="previewMode">
             <div
                 class="mx-auto flex max-w-[1320px] items-center gap-4 px-4 py-4 sm:px-6 lg:gap-8 lg:px-8"
             >
@@ -50,8 +50,7 @@ const cartQuantity = computed(() => Number(page.props.cartQuantity ?? 0));
                     class="flex shrink-0 items-center gap-2.5"
                     aria-label="Крепко — главная"
                     ><BrandLogo descriptor
-                /></Link
-                >
+                /></Link>
                 <Link
                     href="/catalog"
                     class="hidden h-11 shrink-0 items-center gap-2 rounded-lg bg-[#F6B51D] px-4 text-sm font-bold text-[#181818] transition hover:bg-[#e3a70e] md:inline-flex"
@@ -77,20 +76,30 @@ const cartQuantity = computed(() => Number(page.props.cartQuantity ?? 0));
                     <Link
                         :href="user ? '/dashboard' : '/login'"
                         class="hidden items-center gap-2 text-sm hover:text-[#8a6400] sm:flex"
-                        :aria-label="user ? 'Личный кабинет' : 'Войти в личный кабинет'"
-                        ><UserRound :size="20" /><span>{{ user ? 'Личный кабинет' : 'Войти' }}</span></Link
+                        :aria-label="
+                            user ? 'Личный кабинет' : 'Войти в личный кабинет'
+                        "
+                        ><UserRound :size="20" /><span>{{
+                            user ? 'Личный кабинет' : 'Войти'
+                        }}</span></Link
                     ><Link
                         href="/cart"
                         class="relative flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold hover:bg-[#f5f5f3]"
-                        :aria-label="cartQuantity ? `Корзина, товаров: ${cartQuantity}` : 'Корзина'"
+                        :aria-label="
+                            cartQuantity
+                                ? `Корзина, товаров: ${cartQuantity}`
+                                : 'Корзина'
+                        "
                         ><ShoppingCart :size="21" /><span
                             class="hidden sm:inline"
                             >Корзина</span
                         ><span
                             v-if="cartQuantity > 0"
-                            class="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-[#F6B51D] px-1 text-[11px] leading-none font-bold text-[#181818] ring-2 ring-white"
+                            class="absolute -top-1 -right-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-[#F6B51D] px-1 text-[11px] leading-none font-bold text-[#181818] ring-2 ring-white"
                             aria-hidden="true"
-                            >{{ cartQuantity > 99 ? '99+' : cartQuantity }}</span
+                            >{{
+                                cartQuantity > 99 ? '99+' : cartQuantity
+                            }}</span
                         ></Link
                     >
                 </div>
@@ -104,7 +113,8 @@ const cartQuantity = computed(() => Number(page.props.cartQuantity ?? 0));
                     href="/catalog"
                     :data="{ category: category.slug }"
                     class="whitespace-nowrap hover:text-[#8a6400]"
-                >{{ category.name }}</Link>
+                    >{{ category.name }}</Link
+                >
                 <a
                     href="#delivery"
                     class="whitespace-nowrap text-[#646a6c] hover:text-[#8a6400]"
@@ -112,14 +122,21 @@ const cartQuantity = computed(() => Number(page.props.cartQuantity ?? 0));
                 >
             </nav>
         </header>
-        <main><slot /></main>
-        <footer class="mt-16 border-t border-[#303030] bg-[#181818] text-white">
+        <main :inert="previewMode"><slot /></main>
+        <footer
+            class="mt-16 border-t border-[#303030] bg-[#181818] text-white"
+            :inert="previewMode"
+        >
             <div
                 class="mx-auto grid max-w-[1320px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8"
             >
                 <div>
-                    <Link href="/" aria-label="Крепко — главная"><BrandLogo inverse descriptor compact /></Link>
-                    <p class="mt-3 text-sm font-semibold text-[#F6B51D]">Строй на совесть.</p>
+                    <Link href="/" aria-label="Крепко — главная"
+                        ><BrandLogo inverse descriptor compact
+                    /></Link>
+                    <p class="mt-3 text-sm font-semibold text-[#F6B51D]">
+                        Строй на совесть.
+                    </p>
                     <p class="mt-2 max-w-xs text-sm leading-6 text-[#b8b8b8]">
                         Строительные материалы для дома, ремонта и
                         профессиональных объектов.

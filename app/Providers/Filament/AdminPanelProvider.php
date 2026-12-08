@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Http\Middleware\SetAdminLocale;
 use App\Filament\Widgets\StoreOverview;
 use App\Filament\Widgets\OrdersLastWeekChart;
@@ -33,7 +34,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->authGuard('admin')
             ->authPasswordBroker('admins')
-            ->login()
+            ->login(Login::class)
             ->brandName('Админ-панель')
             ->colors([
                 'primary' => Color::Amber,

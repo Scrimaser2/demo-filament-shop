@@ -22,5 +22,7 @@ final readonly class ProductCard
         public bool $featured,
         public ?string $brand = null,
         public array $characteristics = [],
+        public ?string $metaTitle = null,
+        public ?string $metaDescription = null,
     ) {}
 }

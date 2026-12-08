@@ -46,7 +46,7 @@
                         type="radio"
                         name="{{ $getStatePath() }}"
                         value="{{ $image['path'] }}"
-                        wire:model="{{ $getStatePath() }}"
+                        wire:model.live="{{ $getStatePath() }}"
                         @checked($getState() === $image['path'])
                         onchange="this.closest('dialog').close()"
                         style="position: absolute; z-index: 1; top: 8px; left: 8px; width: 18px; height: 18px; accent-color: #fbbf24;"

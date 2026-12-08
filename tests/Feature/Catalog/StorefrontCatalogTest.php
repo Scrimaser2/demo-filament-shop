@@ -66,7 +66,7 @@ final class StorefrontCatalogTest extends TestCase
     public function test_guest_cannot_increment_the_same_line_past_available_stock(): void
     {
         $this->seed(CatalogSeeder::class);
-        $productId = (int) DB::table('catalog_products')->value('id');
+        $productId = (int) DB::table('catalog_products')->orderBy('stock')->value('id');
 
         $this->post(route('cart.items.store'), ['product_id' => $productId, 'quantity' => 4]);
         $this->from(route('catalog.index'))->post(route('cart.items.store'), ['product_id' => $productId, 'quantity' => 2])

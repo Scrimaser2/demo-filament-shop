@@ -6,15 +6,18 @@ namespace App\Presentation\Storefront\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Application\Contracts\CatalogQueries;
+use App\Modules\Catalog\Application\Services\ProductSeoMetadata;
+use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 final class CatalogController extends Controller
 {
     public function __construct(private readonly CatalogQueries $catalog) {}
 
-    public function home(): Response
+    public function home(): InertiaResponse
     {
         return Inertia::render('storefront/Home', [
             'categories' => $this->catalog->categories(),
@@ -22,7 +25,7 @@ final class CatalogController extends Controller
         ]);
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): InertiaResponse
     {
         $filters = $request->validate([
             'category' => ['nullable', 'string', 'max:120'],
@@ -52,11 +55,38 @@ final class CatalogController extends Controller
         ]);
     }
 
-    public function show(string $slug): Response
+    public function show(string $slug): InertiaResponse
     {
         $product = $this->catalog->product($slug);
         abort_if($product === null, 404);
 
-        return Inertia::render('storefront/Product', ['product' => $product]);
+        return Inertia::render('storefront/Product', [
+            'product' => $product,
+            'seo' => ProductSeoMetadata::make($product->name, $product->description, $product->metaTitle, $product->metaDescription),
+            'preview' => false,
+        ]);
+    }
+
+    public function preview(Request $request, int $productId): SymfonyResponse
+    {
+        $admin = $request->user('admin');
+        abort_unless($admin && $admin->canAccessPanel(Filament::getPanel('admin')), 403);
+
+        $product = $this->catalog->productForPreview($productId);
+        abort_if($product === null, 404);
+
+        $response = Inertia::render('storefront/Product', [
+            'product' => $product,
+            'seo' => ProductSeoMetadata::make($product->name, $product->description, $product->metaTitle, $product->metaDescription),
+            'preview' => true,
+            'previewOptions' => $this->catalog->productPreviewOptions(),
+        ])->toResponse($request);
+
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'");
+
+        return $response;
     }
 }
