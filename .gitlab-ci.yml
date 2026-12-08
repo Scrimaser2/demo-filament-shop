@@ -1,0 +1,182 @@
+image: docker:29
+
+
+include:
+  - component: $CI_SERVER_FQDN/rc-foundation/devops/ci-cd-components/security@2.0.2
+
+
+stages:
+  - test
+  - security-review
+  - pre-build-scan
+  - build-dev
+  - post-build-scan
+  - deploy-dev
+
+
+#variables:
+#  BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
+
+
+#Security-review:
+#  extends: .Security_review_template
+
+
+Hadolint-dev:
+  extends: .Hadolint_template
+  variables:
+    DOCKERFILE_PATH: ./Dockerfile
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+
+
+Bearer-dev:
+  extends: .Bearer_template
+  variables:
+    ARTIFACT_PATH: $CI_PROJECT_DIR/$CI_PROJECT_NAME-$CI_PIPELINE_IID
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+
+
+Semgrep_scan:
+  extends: .Semgrep_template
+  variables:
+    ARTIFACT_PATH: $CI_PROJECT_DIR/$CI_PROJECT_NAME-$CI_PIPELINE_IID
+  rules:
+   - if: $CI_COMMIT_BRANCH == "master"
+     when: always
+
+
+Gitleaks_scan:
+  extends: .Gitleaks_template
+  variables:
+   ARTIFACT_PATH: $CI_PROJECT_DIR/$CI_PROJECT_NAME-$CI_PIPELINE_IID
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+
+
+Trivy_filesystem:
+  extends: .Trivy_filesystem_template
+  variables:
+    ARTIFACT_PATH: $CI_PROJECT_DIR/$CI_PROJECT_NAME-$CI_PIPELINE_IID
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+
+
+Grype_filesystem:
+  extends: .Grype_filesystem_template
+  variables:
+    ARTIFACT_PATH: $CI_PROJECT_DIR/$CI_PROJECT_NAME-$CI_PIPELINE_IID
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+
+
+Build-dev:
+  stage: build-dev
+  resource_group: build-dev
+#  tags:
+#    - twc-ams1
+  variables:
+    IMAGE_NAME: "dev"
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == 'master'
+  #when: manual
+  script:
+    - echo "----- START BUILD -----"
+    - docker login "$CI_REGISTRY_IMAGE" --username "$CI_REGISTRY_USER" --password "$CI_REGISTRY_PASSWORD"
+    - echo "$CI_REGISTRY_IMAGE"/"$IMAGE_NAME":"$CI_PIPELINE_IID"
+    - docker buildx create --use --name ci-builder --driver docker-container     
+    - docker buildx build
+        --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/$IMAGE_NAME:buildcache
+        --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/$IMAGE_NAME:buildcache,mode=max 
+        -f Dockerfile
+        -t "$CI_REGISTRY_IMAGE"/"$IMAGE_NAME":"$CI_PIPELINE_IID"
+        -t "$CI_REGISTRY_IMAGE"/"$IMAGE_NAME":latest 
+        --push .
+    - echo "----- BUILD DONE -----"
+
+
+Dockle-dev:
+  extends: .Dockle_template
+  variables:
+    DOCKLE_SCAN_IMAGE: "$CI_REGISTRY_IMAGE/dev:$CI_PIPELINE_IID"
+    DOCKLE_USERNAME: "$CI_REGISTRY_USER"
+    DOCKLE_PASSWORD: "$CI_REGISTRY_PASSWORD"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always      
+  dependencies:
+    - Build-dev
+
+
+Trivy-dev:
+  extends: .Trivy_image_template
+  variables:
+    DOCKERFILE_PATH: ./Dockerfile
+    ARTIFACT_PATH: $CI_PROJECT_DIR/$CI_PROJECT_NAME-$CI_PIPELINE_IID
+    TRIVY_SCAN_IMAGE: "$CI_REGISTRY_IMAGE/dev:$CI_PIPELINE_IID"
+    TRIVY_USERNAME: "$CI_REGISTRY_USER"
+    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+  dependencies:
+    - Build-dev
+
+
+Grype-dev:
+  extends: .Grype_image_template
+  variables:
+    ARTIFACT_PATH: $CI_PROJECT_DIR/$CI_PROJECT_NAME-$CI_PIPELINE_IID
+    GRYPE_SCAN_IMAGE: "$CI_REGISTRY_IMAGE/dev:$CI_PIPELINE_IID"
+    GRYPE_REGISTRY_AUTH_USERNAME: "$CI_REGISTRY_USER"
+    GRYPE_REGISTRY_AUTH_PASSWORD: "$CI_REGISTRY_PASSWORD"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+  dependencies:
+    - Build-dev
+
+
+Deploy-dev:
+  stage: deploy-dev
+  resource_group: deploy-dev
+  variables:
+    IMAGE_NAME: "dev"
+  #when: manual
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == 'master'
+  before_script:
+    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$PLESK_SSH" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+  script:
+    - echo "Deploying application..."
+    - echo "Application successfully deployed."
+    - echo "Host *" > ~/.ssh/config
+    - echo "    StrictHostKeyChecking no" >> ~/.ssh/config
+    - cat ~/.ssh/config
+    - scp "$DEV_PG_ENV" $DEV_HOST:~/demo-shop-filament/.env.postgres
+    - scp "$DEV_ENV" $DEV_HOST:~/demo-shop-filament/.env.dev
+    - scp docker-compose-dev.yml $DEV_HOST:~/demo-shop-filament/docker-compose-dev.yml
+    - |
+      ssh $DEV_HOST "
+        cd ~/demo-shop-filament && pwd && 
+        echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY &&  
+        export BACKEND_IMAGE=$CI_REGISTRY_IMAGE/$IMAGE_NAME &&
+        export BACKEND_DEV_TAG=$CI_PIPELINE_IID &&
+        docker compose -f docker-compose-dev.yml pull &&
+        docker compose -f docker-compose-dev.yml up -d --force-recreate
+      "
+    - echo "Success"
+  dependencies:
+    - Build-dev
