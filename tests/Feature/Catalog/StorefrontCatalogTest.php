@@ -41,17 +41,55 @@ final class StorefrontCatalogTest extends TestCase
         $this->get(route('catalog.show', ['slug' => 'missing-product']))->assertNotFound();
     }
 
+    public function test_product_page_passes_all_selected_gallery_images_to_the_storefront(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $product = DB::table('catalog_products')->first();
+        $images = ['/images/products/DEMO-001.jpg', '/images/products/DEMO-002.jpg'];
+        DB::table('catalog_products')->where('id', $product->id)->update([
+            'image' => $images[0],
+            'images' => json_encode($images, JSON_THROW_ON_ERROR),
+        ]);
+
+        $this->get(route('catalog.show', ['slug' => $product->slug]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('storefront/Product')
+                ->where('product.images', $images));
+    }
+
     public function test_guest_can_add_a_product_to_the_session_cart(): void
     {
         $this->seed(CatalogSeeder::class);
-        $productId = (int) DB::table('catalog_products')->value('id');
+        $product = DB::table('catalog_products')->first();
+        $productId = (int) $product->id;
 
         $this->post(route('cart.items.store'), ['product_id' => $productId, 'quantity' => 2])
             ->assertRedirect();
         $this->get(route('cart.index'))->assertOk()->assertInertia(fn ($page) => $page
             ->component('storefront/Cart')
             ->where('quantity', 2)
-            ->has('items', 1));
+            ->has('items', 1)
+            ->where('items.0.image', $product->image)
+            ->where('items.0.stock', $product->stock));
+    }
+
+    public function test_guest_can_edit_cart_quantity_but_cannot_exceed_stock(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $product = DB::table('catalog_products')->first();
+        $productId = (int) $product->id;
+        $this->post(route('cart.items.store'), ['product_id' => $productId, 'quantity' => 1]);
+
+        $this->patch(route('cart.items.update', ['productId' => $productId]), ['quantity' => 3])
+            ->assertRedirect();
+        $this->get(route('cart.index'))->assertInertia(fn ($page) => $page->where('items.0.quantity', 3));
+
+        $this->from(route('cart.index'))
+            ->patch(route('cart.items.update', ['productId' => $productId]), ['quantity' => $product->stock + 1])
+            ->assertSessionHasErrors('quantity');
+
+        $this->get(route('cart.index'))->assertInertia(fn ($page) => $page->where('items.0.quantity', 3));
     }
 
     public function test_guest_cannot_add_more_units_than_stock(): void

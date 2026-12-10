@@ -112,4 +112,26 @@ final class ProductPreviewTest extends TestCase
             'old_price_minor' => $product->old_price_minor,
         ]);
     }
+
+    public function test_admin_can_save_multiple_gallery_images_and_choose_a_separate_main_image(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $product = DB::table('catalog_products')->first();
+        $admin = User::factory()->create(['is_admin' => true]);
+        $images = ['/images/products/DEMO-001.jpg', '/images/products/DEMO-002.jpg'];
+
+        $this->actingAs($admin, 'admin');
+
+        Livewire::test(EditCatalogProduct::class, ['record' => $product->id])
+            ->fillForm([
+                'images' => $images,
+                'image' => $images[1],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $savedProduct = DB::table('catalog_products')->where('id', $product->id)->first();
+        self::assertSame($images, json_decode($savedProduct->images, true, flags: JSON_THROW_ON_ERROR));
+        self::assertSame($images[1], $savedProduct->image);
+    }
 }

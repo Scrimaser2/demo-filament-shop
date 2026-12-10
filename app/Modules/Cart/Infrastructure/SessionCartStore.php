@@ -32,6 +32,7 @@ final readonly class SessionCartStore implements CartStore
             'currency' => $item->currency,
             'unit' => $item->unit,
             'quantity' => $item->quantity,
+            'image' => $item->image,
         ], $cart->items));
     }
 }

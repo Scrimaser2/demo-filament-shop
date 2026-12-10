@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
-import { ChevronRight, PackageCheck, Truck } from '@lucide/vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { ChevronLeft, ChevronRight, PackageCheck, Truck } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Product } from '@/components/storefront/ProductCard.vue';
 import { catalogProductImageStyle } from '@/lib/catalogProductImage';
+import { addProductToCart } from '@/lib/cartToast';
 
 const props = withDefaults(
     defineProps<{
@@ -13,20 +14,51 @@ const props = withDefaults(
         previewOptions?: {
             categories: Record<string, string>;
             brands: Record<string, string>;
-            characteristics: Record<string, { name: string; unit: string | null }>;
+            characteristics: Record<
+                string,
+                { name: string; unit: string | null }
+            >;
         };
     }>(),
     {
         preview: false,
-        previewOptions: () => ({ categories: {}, brands: {}, characteristics: {} }),
+        previewOptions: () => ({
+            categories: {},
+            brands: {},
+            characteristics: {},
+        }),
     },
 );
 const quantity = ref(1);
 const photoFailed = ref(false);
+const activeImage = ref(props.product.image);
 const displayProduct = ref(props.product);
 const displaySeo = ref(props.seo);
 const product = computed(() => displayProduct.value);
 const seo = computed(() => displaySeo.value);
+const galleryImages = computed(() => {
+    const images = product.value.images ?? [];
+    return images.length
+        ? images
+        : product.value.image
+          ? [product.value.image]
+          : [];
+});
+const displayImage = computed(() =>
+    activeImage.value && galleryImages.value.includes(activeImage.value)
+        ? activeImage.value
+        : (product.value.image ?? galleryImages.value[0] ?? null),
+);
+const changeImage = (direction: -1 | 1) => {
+    const images = galleryImages.value;
+    if (images.length < 2) return;
+
+    const currentIndex = images.indexOf(displayImage.value ?? '');
+    const nextIndex =
+        (Math.max(0, currentIndex) + direction + images.length) % images.length;
+    activeImage.value = images[nextIndex] ?? null;
+    photoFailed.value = false;
+};
 const price = (minor: number) =>
     new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(
         minor / 100,
@@ -34,11 +66,7 @@ const price = (minor: number) =>
 const addToCart = () => {
     if (props.preview) return;
 
-    router.post(
-        '/cart/items',
-        { product_id: props.product.id, quantity: quantity.value },
-        { preserveScroll: true },
-    );
+    addProductToCart(props.product.id, quantity.value, props.product.name);
 };
 const toMinor = (value: unknown, fallback: number | null): number | null => {
     if (value === null || value === undefined || String(value).trim() === '') {
@@ -90,6 +118,13 @@ const applyDraft = (event: MessageEvent) => {
         : rows && typeof rows === 'object'
           ? Object.values(rows)
           : [];
+    const draftImages = Array.isArray(state.images)
+        ? state.images.filter(
+              (image): image is string =>
+                  typeof image === 'string' && image !== '',
+          )
+        : (props.product.images ??
+          (props.product.image ? [props.product.image] : []));
 
     displayProduct.value = {
         ...props.product,
@@ -101,9 +136,12 @@ const applyDraft = (event: MessageEvent) => {
                 ? state.description
                 : props.product.description,
         category:
-            options.categories[String(state.category_id)] ?? props.product.category,
+            options.categories[String(state.category_id)] ??
+            props.product.category,
         brand: state.brand_id
-            ? (options.brands[String(state.brand_id)] ?? props.product.brand ?? null)
+            ? (options.brands[String(state.brand_id)] ??
+              props.product.brand ??
+              null)
             : null,
         price: toMinor(state.price_minor, props.product.price) ?? 0,
         oldPrice: toMinor(state.old_price_minor, null),
@@ -113,14 +151,16 @@ const applyDraft = (event: MessageEvent) => {
         image:
             typeof state.image === 'string' && state.image !== ''
                 ? state.image
-                : null,
+                : (draftImages[0] ?? null),
+        images: draftImages,
         featured: toBoolean(state.featured, props.product.featured),
         characteristics: characteristicRows.flatMap((row) => {
             if (!row || typeof row !== 'object') return [];
             const item = row as Record<string, unknown>;
             const characteristic =
                 options.characteristics[String(item.characteristic_id)];
-            const value = typeof item.value === 'string' ? item.value.trim() : '';
+            const value =
+                typeof item.value === 'string' ? item.value.trim() : '';
             return characteristic && value
                 ? [{ ...characteristic, value }]
                 : [];
@@ -141,8 +181,22 @@ const applyDraft = (event: MessageEvent) => {
 onMounted(() => window.addEventListener('message', applyDraft));
 onBeforeUnmount(() => window.removeEventListener('message', applyDraft));
 watch(
-    () => displayProduct.value.image,
-    () => (photoFailed.value = false),
+    () => product.value.image,
+    (image) => {
+        activeImage.value = image;
+        photoFailed.value = false;
+    },
+);
+watch(
+    () => product.value.images,
+    () => {
+        if (!galleryImages.value.includes(activeImage.value ?? '')) {
+            activeImage.value =
+                product.value.image ?? galleryImages.value[0] ?? null;
+        }
+        photoFailed.value = false;
+    },
+    { deep: true },
 );
 </script>
 
@@ -151,12 +205,6 @@ watch(
         ><meta name="description" :content="seo.description"
     /></Head>
     <div class="mx-auto max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8">
-        <div
-            v-if="preview"
-            class="mb-5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
-        >
-            Защищённый предпросмотр. Корзина и действия покупателя отключены.
-        </div>
         <nav class="flex flex-wrap items-center gap-1.5 text-xs text-[#737a7c]">
             <Link href="/" class="hover:text-[#8a6400]">Главная</Link
             ><ChevronRight :size="14" /><Link
@@ -172,63 +220,110 @@ watch(
             class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)] lg:gap-9"
         >
             <div
-                class="grid min-h-[330px] place-items-center overflow-hidden rounded-xl border border-[#e5e7e8] bg-white sm:min-h-[470px]"
+                class="self-start overflow-hidden rounded-xl border border-[#e5e7e8] bg-white"
             >
-                <img
-                    v-if="product.image && !photoFailed"
-                    :src="product.image"
-                    :alt="product.name"
-                    class="size-full max-h-[560px] object-contain p-8"
-                    @error="photoFailed = true"
-                />
                 <div
-                    v-else
-                    class="size-full"
-                    :style="catalogProductImageStyle(product)"
-                    role="img"
-                    :aria-label="product.name"
-                ></div>
+                    class="relative grid min-h-[330px] place-items-center overflow-hidden sm:min-h-[470px]"
+                >
+                    <img
+                        v-if="displayImage && !photoFailed"
+                        :src="displayImage"
+                        :alt="product.name"
+                        class="size-full max-h-[560px] object-contain p-8"
+                        @error="photoFailed = true"
+                    />
+                    <div
+                        v-else
+                        class="size-full"
+                        :style="catalogProductImageStyle(product)"
+                        role="img"
+                        :aria-label="product.name"
+                    ></div>
+                    <template v-if="galleryImages.length > 1">
+                        <button
+                            type="button"
+                            aria-label="Предыдущее изображение"
+                            class="absolute top-1/2 left-3 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#e5e7e8] bg-white/90 text-[#303638] shadow-sm transition hover:bg-white focus-visible:ring-2 focus-visible:ring-[#f6b51d] focus-visible:outline-none"
+                            @click="changeImage(-1)"
+                        >
+                            <ChevronLeft :size="20" />
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Следующее изображение"
+                            class="absolute top-1/2 right-3 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#e5e7e8] bg-white/90 text-[#303638] shadow-sm transition hover:bg-white focus-visible:ring-2 focus-visible:ring-[#f6b51d] focus-visible:outline-none"
+                            @click="changeImage(1)"
+                        >
+                            <ChevronRight :size="20" />
+                        </button>
+                    </template>
+                </div>
+                <div
+                    v-if="galleryImages.length > 1"
+                    class="flex gap-2 overflow-x-auto border-t border-[#e5e7e8] px-3 py-3"
+                    aria-label="Изображения товара"
+                >
+                    <button
+                        v-for="(image, index) in galleryImages"
+                        :key="image"
+                        type="button"
+                        :aria-label="`Показать изображение ${index + 1}`"
+                        :aria-pressed="displayImage === image"
+                        class="size-[68px] shrink-0 overflow-hidden rounded-md border-2 bg-white p-0.5 transition"
+                        :class="
+                            displayImage === image
+                                ? 'border-[#f6b51d]'
+                                : 'border-transparent hover:border-[#cfd3d4]'
+                        "
+                        @click="
+                            activeImage = image;
+                            photoFailed = false;
+                        "
+                    >
+                        <img
+                            :src="image"
+                            :alt="`${product.name}, изображение ${index + 1}`"
+                            class="size-full object-contain"
+                            loading="lazy"
+                        />
+                    </button>
+                </div>
             </div>
             <div class="flex flex-col">
-                <p class="text-xs text-[#858b8d]">
-                    Артикул: {{ product.sku
-                    }}<span v-if="product.brand"> · {{ product.brand }}</span>
+                <p
+                    class="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs text-[#858b8d]"
+                >
+                    <span>Артикул: {{ product.sku }}</span>
+                    <span
+                        class="inline-flex items-center rounded-full px-2 py-1 text-[11px] leading-none font-medium"
+                        :class="
+                            product.stock
+                                ? 'bg-[#eaf5ec] text-[#367440]'
+                                : 'bg-[#fff4cc] text-[#806000]'
+                        "
+                        >{{
+                            product.stock ? 'В наличии' : 'Нет в наличии'
+                        }}</span
+                    >
+                    <span v-if="product.brand">· {{ product.brand }}</span>
                 </p>
                 <h1
                     class="mt-2 text-3xl leading-tight font-bold tracking-tight sm:text-[34px]"
                 >
                     {{ product.name }}
                 </h1>
-                <p class="mt-3 text-sm leading-6 text-[#63696c]">
-                    {{ product.description }}
-                </p>
-                <div
-                    class="mt-5 flex items-center gap-2 border-y border-[#e4e6e7] py-3 text-sm"
-                >
-                    <span
-                        class="inline-block size-2 rounded-full"
-                        :class="product.stock ? 'bg-[#4b9957]' : 'bg-[#93999a]'"
-                    /><span
-                        :class="
-                            product.stock ? 'text-[#367440]' : 'text-[#737a7c]'
-                        "
-                        >{{
-                            product.stock
-                                ? `В наличии: ${product.stock}`
-                                : 'Нет в наличии'
-                        }}</span
-                    >
-                </div>
                 <div class="mt-5 rounded-xl border border-[#e0e3e3] p-5">
-                    <p
-                        v-if="product.oldPrice"
-                        class="text-sm text-[#878d8f] line-through"
-                    >
-                        {{ price(product.oldPrice) }} ₽
-                    </p>
-                    <p class="mt-0.5 text-3xl font-bold">
-                        {{ price(product.price) }} ₽
-                    </p>
+                    <div class="flex items-start gap-2">
+                        <p class="text-3xl font-bold">
+                            {{ price(product.price) }} ₽
+                        </p>
+                        <p
+                            v-if="product.oldPrice"
+                            class="-translate-y-2 text-sm text-[#878d8f] line-through"
+                        >
+                            {{ price(product.oldPrice) }} ₽
+                        </p>
+                    </div>
                     <div class="mt-5 flex flex-wrap items-center gap-3">
                         <label class="text-xs font-medium text-[#686f71]"
                             >Количество<input
@@ -281,9 +376,7 @@ watch(
                 <div class="mt-6 border-t border-[#e4e6e7] pt-5">
                     <h2 class="text-base font-bold">Описание</h2>
                     <p class="mt-2 text-sm leading-6 text-[#63696c]">
-                        {{ product.description }} Подходит для строительных и
-                        ремонтных работ. Перед началом работ ознакомьтесь с
-                        рекомендациями производителя.
+                        {{ product.description }}
                     </p>
                 </div>
                 <div

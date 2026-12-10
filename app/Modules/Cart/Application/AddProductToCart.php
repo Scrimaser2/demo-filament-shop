@@ -39,7 +39,7 @@ final readonly class AddProductToCart
 
         $this->cart->save($cart->add(new CartItem(
             $productId, $product->name, $product->slug, $product->price->minor,
-            $product->price->currency, $product->unit, $quantity,
+            $product->price->currency, $product->unit, $quantity, $product->image,
         )));
     }
 }

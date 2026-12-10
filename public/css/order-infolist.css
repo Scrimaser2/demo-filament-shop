@@ -1,0 +1,33 @@
+.fi-in-table-repeatable.order-lines-table {
+    display: block;
+    overflow-x: auto;
+}
+
+.fi-in-table-repeatable.order-lines-table > table {
+    display: table !important;
+    width: 100%;
+    min-width: 720px;
+    table-layout: auto;
+}
+
+.fi-in-table-repeatable.order-lines-table > table > thead {
+    display: table-header-group !important;
+}
+
+.fi-in-table-repeatable.order-lines-table > table > tbody {
+    display: table-row-group !important;
+}
+
+.fi-in-table-repeatable.order-lines-table > table > tbody > tr {
+    display: table-row !important;
+}
+
+.fi-in-table-repeatable.order-lines-table > table > tbody > tr > td {
+    display: table-cell !important;
+    padding: 0.75rem;
+    vertical-align: middle;
+}
+
+.fi-in-table-repeatable.order-lines-table .fi-in-entry-label {
+    display: none !important;
+}

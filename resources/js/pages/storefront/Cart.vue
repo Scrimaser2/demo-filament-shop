@@ -1,27 +1,97 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { PackageCheck, Trash2 } from '@lucide/vue';
+import { reactive } from 'vue';
 defineProps<{
     items: {
         productId: number;
         name: string;
         slug: string;
+        image: string | null;
         priceMinor: number;
         currency: string;
         quantity: number;
+        stock: number;
     }[];
     totalMinor: number;
     quantity: number;
 }>();
+const quantityDrafts = reactive<Record<number, string>>({});
+const quantityTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const money = (minor: number) =>
     new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(
         minor / 100,
     ) + ' ₽';
-const update = (id: number, event: Event) =>
+const maxQuantity = (stock: number) => Math.max(1, Math.min(99, stock));
+const setQuantity = (id: number, quantity: number, stock: number) => {
+    if (!Number.isFinite(quantity)) return;
+
+    const normalized = Math.min(
+        maxQuantity(stock),
+        Math.max(1, Math.trunc(quantity)),
+    );
+    const timer = quantityTimers.get(id);
+    if (timer) clearTimeout(timer);
+    quantityTimers.delete(id);
+    quantityDrafts[id] = String(normalized);
+
     router.patch(
         `/cart/items/${id}`,
-        { quantity: Number((event.target as HTMLInputElement).value) },
-        { preserveScroll: true },
+        { quantity: normalized },
+        {
+            preserveScroll: true,
+            onSuccess: () => delete quantityDrafts[id],
+            onError: () => delete quantityDrafts[id],
+        },
     );
+};
+const commitQuantity = (id: number, current: number, stock: number) => {
+    const timer = quantityTimers.get(id);
+    if (timer) clearTimeout(timer);
+    quantityTimers.delete(id);
+
+    const draft = quantityDrafts[id];
+    if (draft === undefined) return;
+    if (draft.trim() === '' || !Number.isFinite(Number(draft))) {
+        delete quantityDrafts[id];
+        return;
+    }
+
+    const normalized = Math.min(
+        maxQuantity(stock),
+        Math.max(1, Math.trunc(Number(draft))),
+    );
+    if (normalized === current) {
+        delete quantityDrafts[id];
+        return;
+    }
+
+    setQuantity(id, normalized, stock);
+};
+const updateQuantityDraft = (
+    id: number,
+    current: number,
+    stock: number,
+    event: Event,
+) => {
+    const input = event.target as HTMLInputElement;
+    quantityDrafts[id] = input.value;
+
+    const timer = quantityTimers.get(id);
+    if (timer) clearTimeout(timer);
+    quantityTimers.set(
+        id,
+        setTimeout(() => commitQuantity(id, current, stock), 600),
+    );
+};
+const quantityForActions = (id: number, current: number, stock: number) => {
+    const draft = quantityDrafts[id];
+    const value = Number(draft);
+
+    return draft !== undefined && Number.isInteger(value) && value >= 1
+        ? Math.min(value, maxQuantity(stock))
+        : current;
+};
 const remove = (id: number) =>
     router.delete(`/cart/items/${id}`, { preserveScroll: true });
 </script>
@@ -46,37 +116,184 @@ const remove = (id: number) =>
                 <article
                     v-for="item in items"
                     :key="item.productId"
-                    class="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-white p-5 md:flex-nowrap"
+                    class="grid grid-cols-2 items-center gap-x-4 gap-y-4 rounded-xl border border-[#e1e4e5] bg-[#fbfbfa] p-4 sm:grid-cols-[minmax(0,1fr)_110px_126px_132px_40px] sm:gap-5 sm:p-5"
                 >
-                    <div class="min-w-0 flex-1">
+                    <div
+                        class="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1 sm:gap-4"
+                    >
                         <Link
                             :href="`/products/${item.slug}`"
-                            class="font-bold hover:underline"
-                            >{{ item.name }}</Link
+                            class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#e1e4e5] bg-white sm:size-[72px]"
+                            :aria-label="`Открыть товар ${item.name}`"
                         >
-                        <p class="mt-1 text-xs text-[#888]">
-                            {{ money(item.priceMinor) }}
-                        </p>
+                            <img
+                                v-if="item.image"
+                                :src="item.image"
+                                :alt="item.name"
+                                class="size-full object-contain p-1.5"
+                                loading="lazy"
+                            />
+                            <PackageCheck
+                                v-else
+                                :size="22"
+                                class="text-[#a5abad]"
+                            />
+                        </Link>
+                        <div class="min-w-0">
+                            <Link
+                                :href="`/products/${item.slug}`"
+                                class="text-[15px] leading-5 font-semibold text-[#181818] hover:underline"
+                                >{{ item.name }}</Link
+                            >
+                        </div>
                     </div>
-                    <label class="flex items-center gap-2 text-xs text-[#777]"
-                        >Кол-во
-                        <input
-                            :value="item.quantity"
-                            type="number"
-                            min="1"
-                            max="99"
-                            @change="update(item.productId, $event)"
-                            class="w-20 rounded-lg border-black/10 bg-[#f7f7f4] text-sm" /></label
-                    ><strong class="w-28 text-right">{{
-                        money(item.priceMinor * item.quantity)
-                    }}</strong
-                    ><button
+                    <div class="flex flex-col gap-1 text-xs text-[#686f71]">
+                        <span>Цена за шт.</span>
+                        <strong class="text-sm font-semibold text-[#303638]">{{
+                            money(item.priceMinor)
+                        }}</strong>
+                    </div>
+                    <div class="flex flex-col gap-1 text-xs text-[#686f71]">
+                        <span>Количество</span>
+                        <div
+                            role="group"
+                            :aria-label="`Количество товара ${item.name}`"
+                            :class="
+                                quantityForActions(
+                                    item.productId,
+                                    item.quantity,
+                                    item.stock,
+                                ) >= maxQuantity(item.stock)
+                                    ? 'border-[#d59b00] bg-[#fff9e8] ring-2 ring-[#f6b51d]/25'
+                                    : 'border-[#d5d9da] bg-white'
+                            "
+                            class="inline-flex h-10 w-[120px] items-stretch overflow-visible rounded-lg border focus-within:border-[#d59b00] focus-within:ring-2 focus-within:ring-[#f6b51d]/30"
+                        >
+                            <button
+                                type="button"
+                                @click="
+                                    setQuantity(
+                                        item.productId,
+                                        quantityForActions(
+                                            item.productId,
+                                            item.quantity,
+                                            item.stock,
+                                        ) - 1,
+                                        item.stock,
+                                    )
+                                "
+                                :disabled="
+                                    quantityForActions(
+                                        item.productId,
+                                        item.quantity,
+                                        item.stock,
+                                    ) <= 1
+                                "
+                                :aria-label="`Уменьшить количество ${item.name}`"
+                                class="grid w-9 shrink-0 place-items-center rounded-l-lg text-lg text-[#444b4d] transition hover:bg-[#f5f5f3] disabled:cursor-not-allowed disabled:text-[#c4c8c9]"
+                            >
+                                −
+                            </button>
+                            <input
+                                :value="
+                                    quantityDrafts[item.productId] ??
+                                    item.quantity
+                                "
+                                type="number"
+                                min="1"
+                                :max="maxQuantity(item.stock)"
+                                @input="
+                                    updateQuantityDraft(
+                                        item.productId,
+                                        item.quantity,
+                                        item.stock,
+                                        $event,
+                                    )
+                                "
+                                @change="
+                                    commitQuantity(
+                                        item.productId,
+                                        item.quantity,
+                                        item.stock,
+                                    )
+                                "
+                                @keydown.enter.prevent="
+                                    commitQuantity(
+                                        item.productId,
+                                        item.quantity,
+                                        item.stock,
+                                    )
+                                "
+                                :aria-label="`Количество товара ${item.name}`"
+                                class="min-w-0 flex-1 [appearance:textfield] border-0 bg-transparent p-0 text-center text-sm font-medium text-[#181818] outline-none focus:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                            />
+                            <span
+                                class="group/stock-tip relative grid shrink-0"
+                                :title="
+                                    quantityForActions(
+                                        item.productId,
+                                        item.quantity,
+                                        item.stock,
+                                    ) >= maxQuantity(item.stock)
+                                        ? `В наличии ${maxQuantity(item.stock)} шт.`
+                                        : undefined
+                                "
+                            >
+                                <button
+                                    type="button"
+                                    @click="
+                                        setQuantity(
+                                            item.productId,
+                                            quantityForActions(
+                                                item.productId,
+                                                item.quantity,
+                                                item.stock,
+                                            ) + 1,
+                                            item.stock,
+                                        )
+                                    "
+                                    :disabled="
+                                        quantityForActions(
+                                            item.productId,
+                                            item.quantity,
+                                            item.stock,
+                                        ) >= maxQuantity(item.stock)
+                                    "
+                                    :aria-label="`Увеличить количество ${item.name}`"
+                                    class="grid h-10 w-9 place-items-center rounded-r-lg text-lg text-[#444b4d] transition hover:bg-[#f5f5f3] disabled:cursor-not-allowed disabled:text-[#c4c8c9]"
+                                >
+                                    +
+                                </button>
+                                <span
+                                    v-if="
+                                        quantityForActions(
+                                            item.productId,
+                                            item.quantity,
+                                            item.stock,
+                                        ) >= maxQuantity(item.stock)
+                                    "
+                                    role="tooltip"
+                                    class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-md bg-[#181818] px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-focus-within/stock-tip:opacity-100 group-hover/stock-tip:opacity-100"
+                                    >В наличии
+                                    {{ maxQuantity(item.stock) }} шт.</span
+                                >
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1 text-xs text-[#686f71]">
+                        <span>Сумма</span>
+                        <strong class="text-base font-bold text-[#181818]">{{
+                            money(item.priceMinor * item.quantity)
+                        }}</strong>
+                    </div>
+                    <button
                         type="button"
                         @click="remove(item.productId)"
-                        class="text-sm text-[#999] hover:text-red-600"
-                        aria-label="Удалить"
+                        class="grid size-10 place-items-center rounded-lg border border-[#e1e4e5] bg-white text-[#777f81] transition hover:border-[#edc4bf] hover:bg-[#fff5f4] hover:text-[#b42318] sm:size-9"
+                        :aria-label="`Удалить ${item.name}`"
+                        :title="`Удалить ${item.name}`"
                     >
-                        ×
+                        <Trash2 :size="16" />
                     </button>
                 </article>
             </div>

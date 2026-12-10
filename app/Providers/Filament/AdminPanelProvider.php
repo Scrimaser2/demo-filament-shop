@@ -41,7 +41,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="'.e(asset('css/catalog-product-form.css')).'">'),
+                fn (): HtmlString => new HtmlString(
+                    '<link rel="stylesheet" href="'.e(asset('css/catalog-product-form.css')).'">'
+                    .'<link rel="stylesheet" href="'.e(asset('css/order-infolist.css')).'">',
+                ),
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

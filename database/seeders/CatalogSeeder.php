@@ -88,7 +88,9 @@ class CatalogSeeder extends Seeder
                 'category_id' => $categoryId, 'brand_id' => $brandIds->get($brandNamesByProduct[$index]),
                 'price_minor' => $price, 'old_price_minor' => $index % 5 === 0 ? $price + 15000 : null,
                 'currency' => 'RUB', 'unit' => $unit, 'stock' => 5 + (($index * 7) % 46),
-                'image' => sprintf('/images/products/DEMO-%03d.jpg', $index + 1), 'published' => true, 'featured' => $index % 6 === 0,
+                'image' => sprintf('/images/products/DEMO-%03d.jpg', $index + 1),
+                'images' => json_encode([sprintf('/images/products/DEMO-%03d.jpg', $index + 1)], JSON_THROW_ON_ERROR),
+                'published' => true, 'featured' => $index % 6 === 0,
                 'updated_at' => now(), 'created_at' => now(),
             ]);
         }

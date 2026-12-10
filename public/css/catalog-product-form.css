@@ -155,16 +155,16 @@
     padding: 0.875rem;
 }
 
-.catalog-seo-result__site {
+.catalog-seo-result__google-site {
     display: flex;
     min-width: 0;
     align-items: center;
     gap: 0.65rem;
-    color: #3c4043;
+    color: #202124;
     font-size: 0.875rem;
 }
 
-.catalog-seo-result__favicon {
+.catalog-seo-result__google-favicon {
     width: 1.75rem;
     height: 1.75rem;
     flex: 0 0 auto;
@@ -174,51 +174,55 @@
     padding: 0.2rem;
 }
 
-.catalog-seo-result__site-copy {
+.catalog-seo-result__google-site-copy {
     display: flex;
     min-width: 0;
     flex-direction: column;
     gap: 0.125rem;
 }
 
-.catalog-seo-result__site-name {
+.catalog-seo-result__google-site-name {
     overflow: hidden;
     font-size: 0.875rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.catalog-seo-result__url {
-    color: #5f6368;
-    font-size: 0.75rem;
-}
-
-.catalog-seo-result__path {
+.catalog-seo-result__google-path {
     overflow: hidden;
-    margin-left: auto;
-    color: #70757a;
+    color: #5f6368;
     font-size: 0.75rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.catalog-seo-result__title {
+.catalog-seo-result__google-title,
+.catalog-seo-result__yandex-title {
     display: -webkit-box;
     overflow: hidden;
-    margin-top: 0.625rem;
-    color: #1a0dab;
-    font-size: 1.25rem;
+    color: #1a5dbb;
+    font-size: 1.2rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
     line-height: 1.35;
     text-decoration: none;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }
 
-.catalog-seo-result.is-yandex .catalog-seo-result__title {
-    color: #1d5eb5;
+.catalog-seo-result__google-title {
+    margin-top: 0.625rem;
+    color: #1a0dab;
 }
 
-.catalog-seo-result__description {
+.catalog-seo-result__yandex-title {
+    margin: 0 0 0.125rem;
+    color: #233987;
+    font-size: 1.25rem;
+}
+
+.catalog-seo-result__google-description,
+.catalog-seo-result__yandex-description {
     display: -webkit-box;
     overflow: hidden;
     margin: 0.25rem 0 0;
@@ -229,15 +233,43 @@
     -webkit-line-clamp: 3;
 }
 
-.catalog-seo-result.is-mobile .catalog-seo-result__path {
+.catalog-seo-result__yandex {
+    display: grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+}
+
+.catalog-seo-result__yandex-favicon {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.25rem;
+    border-radius: 0.25rem;
+    background: #f1f3f4;
+    object-fit: contain;
+    padding: 0.125rem;
+}
+
+.catalog-seo-result__yandex-path {
+    display: block;
+    overflow: hidden;
+    color: #356044;
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.catalog-seo-result.is-mobile .catalog-seo-result__google-breadcrumb {
     display: none;
 }
 
-.catalog-seo-result.is-mobile .catalog-seo-result__title {
+.catalog-seo-result.is-mobile .catalog-seo-result__google-title,
+.catalog-seo-result.is-mobile .catalog-seo-result__yandex-title {
     font-size: 1.125rem;
 }
 
-.catalog-seo-result.is-mobile .catalog-seo-result__description {
+.catalog-seo-result.is-mobile .catalog-seo-result__google-description,
+.catalog-seo-result.is-mobile .catalog-seo-result__yandex-description {
     -webkit-line-clamp: 2;
 }
 
@@ -349,18 +381,25 @@
     color: #ffe4a3;
 }
 
-.dark .catalog-seo-result__site,
-.dark .catalog-seo-result__url,
-.dark .catalog-seo-result__path,
-.dark .catalog-seo-result__description,
+.dark .catalog-seo-result__google-site,
+.dark .catalog-seo-result__google-path,
+.dark .catalog-seo-result__google-description,
+.dark .catalog-seo-result__yandex-description,
 .dark .catalog-seo-preview__metric,
 .dark .catalog-seo-preview__disclaimer {
     color: #c0c6ce;
 }
 
-.dark .catalog-seo-result__title,
-.dark .catalog-seo-result.is-yandex .catalog-seo-result__title {
+.dark .catalog-seo-result__google-title {
     color: #91b9ff;
+}
+
+.dark .catalog-seo-result__yandex-title {
+    color: #a9b5ff;
+}
+
+.dark .catalog-seo-result__yandex-path {
+    color: #a2c6ac;
 }
 
 .dark .catalog-seo-preview__metric {

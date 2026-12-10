@@ -10,6 +10,7 @@ import {
     Menu,
 } from '@lucide/vue';
 import BrandLogo from '@/components/storefront/BrandLogo.vue';
+import { Toaster } from '@/components/ui/sonner';
 
 const page = usePage<{
     storefrontCategories: { id: number; slug: string; name: string }[];
@@ -21,7 +22,7 @@ const previewMode = computed(() => page.props.preview === true);
 </script>
 
 <template>
-    <div class="min-h-screen bg-white text-[#181818]">
+    <div class="flex min-h-screen flex-col bg-white text-[#181818]">
         <div class="bg-[#181818] text-[#f4f4f4]">
             <div
                 class="mx-auto flex max-w-[1320px] items-center justify-between px-4 py-2 text-xs sm:px-6 lg:px-8"
@@ -122,7 +123,7 @@ const previewMode = computed(() => page.props.preview === true);
                 >
             </nav>
         </header>
-        <main :inert="previewMode"><slot /></main>
+        <main class="flex-1" :inert="previewMode"><slot /></main>
         <footer
             class="mt-16 border-t border-[#303030] bg-[#181818] text-white"
             :inert="previewMode"
@@ -164,5 +165,6 @@ const previewMode = computed(() => page.props.preview === true);
                 © 2026 Крепко. Демонстрационный магазин строительных материалов.
             </div>
         </footer>
+        <Toaster position="bottom-right" :duration="2500" :visible-toasts="3" />
     </div>
 </template>

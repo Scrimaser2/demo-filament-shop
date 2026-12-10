@@ -12,7 +12,10 @@ class CatalogProductImagesSeeder extends Seeder
         foreach (range(1, 48) as $number) {
             DB::table('catalog_products')
                 ->where('sku', sprintf('DEMO-%03d', $number))
-                ->update(['image' => sprintf('/images/products/DEMO-%03d.jpg', $number)]);
+                ->update([
+                    'image' => sprintf('/images/products/DEMO-%03d.jpg', $number),
+                    'images' => json_encode([sprintf('/images/products/DEMO-%03d.jpg', $number)], JSON_THROW_ON_ERROR),
+                ]);
         }
     }
 }

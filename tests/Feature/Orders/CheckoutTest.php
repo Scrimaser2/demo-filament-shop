@@ -35,6 +35,7 @@ final class CheckoutTest extends TestCase
     {
         $this->seed(CatalogSeeder::class);
         $productId = (int) DB::table('catalog_products')->value('id');
+        $initialStock = (int) DB::table('catalog_products')->where('id', $productId)->value('stock');
         $this->post(route('cart.items.store'), ['product_id' => $productId, 'quantity' => 1]);
         $this->get(route('checkout.index'));
         $key = (string) session('checkout_key');
@@ -45,7 +46,7 @@ final class CheckoutTest extends TestCase
 
         $this->assertDatabaseCount('orders', 1);
         $this->assertDatabaseCount('order_lines', 1);
-        $this->assertSame(4, (int) DB::table('catalog_products')->where('id', $productId)->value('stock'));
+        $this->assertSame($initialStock - 1, (int) DB::table('catalog_products')->where('id', $productId)->value('stock'));
     }
 
     public function test_checkout_does_not_place_order_when_stock_was_taken(): void

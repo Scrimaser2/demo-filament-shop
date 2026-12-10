@@ -105,6 +105,12 @@ final class EloquentCatalogQueries implements CatalogQueries
 
     private function card(ProductModel $product): ProductCard
     {
+        $images = array_values(array_unique(array_filter($product->images ?? [], fn (mixed $image): bool => is_string($image) && $image !== '')));
+
+        if (filled($product->image) && ! in_array($product->image, $images, true)) {
+            array_unshift($images, $product->image);
+        }
+
         return new ProductCard(
             $product->id, $product->name, $product->slug, $product->sku, $product->description,
             $product->category->name, $product->price_minor, $product->old_price_minor,
@@ -120,6 +126,7 @@ final class EloquentCatalogQueries implements CatalogQueries
                 ->all(),
             $product->meta_title,
             $product->meta_description,
+            $images,
         );
     }
 }

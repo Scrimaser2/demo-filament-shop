@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import { ShoppingCart } from '@lucide/vue';
 import { catalogProductImageStyle } from '@/lib/catalogProductImage';
+import { addProductToCart } from '@/lib/cartToast';
 
 export type Product = {
     id: number;
@@ -15,6 +16,7 @@ export type Product = {
     oldPrice: number | null;
     stock: number;
     image: string | null;
+    images?: string[];
     featured: boolean;
     brand?: string | null;
     characteristics?: { name: string; value: string; unit: string | null }[];
@@ -27,11 +29,7 @@ const price = (minor: number) =>
         minor / 100,
     );
 const addToCart = (productId: number) =>
-    router.post(
-        '/cart/items',
-        { product_id: productId, quantity: 1 },
-        { preserveScroll: true },
-    );
+    addProductToCart(productId, 1, props.product.name);
 watch(
     () => props.product.id,
     () => {
@@ -61,7 +59,13 @@ watch(
                     loading="lazy"
                     @error="imageFailed = true"
                 />
-                <div v-else class="size-full" :style="catalogProductImageStyle(product)" role="img" :aria-label="product.name"></div>
+                <div
+                    v-else
+                    class="size-full"
+                    :style="catalogProductImageStyle(product)"
+                    role="img"
+                    :aria-label="product.name"
+                ></div>
             </div>
             <div class="px-3 pt-3 pb-2 sm:px-4">
                 <p class="text-[11px] text-[#858b8d]">

@@ -26,10 +26,11 @@ final class ProductMapper
             $model->image,
             $model->published,
             $model->featured,
+            $model->images ?? [],
         );
     }
 
-    /** @return array<string, int|string|bool|null> */
+    /** @return array<string, int|string|bool|list<string>|null> */
     public function toPersistence(Product $product): array
     {
         return [
@@ -44,6 +45,7 @@ final class ProductMapper
             'unit' => $product->unit,
             'stock' => $product->stock,
             'image' => $product->image,
+            'images' => $product->images,
             'published' => $product->published,
             'featured' => $product->featured,
         ];

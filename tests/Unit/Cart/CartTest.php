@@ -27,6 +27,14 @@ final class CartTest extends TestCase
         $this->item(0);
     }
 
+    #[Test]
+    public function changing_quantity_preserves_the_product_thumbnail(): void
+    {
+        $item = new CartItem(1, 'Цемент', 'cement', 1000, 'RUB', 'мешок', 2, '/images/cement.jpg');
+
+        self::assertSame('/images/cement.jpg', $item->withQuantity(4)->image);
+    }
+
     private function item(int $quantity): CartItem
     {
         return new CartItem(1, 'Цемент', 'cement', 1000, 'RUB', 'мешок', $quantity);

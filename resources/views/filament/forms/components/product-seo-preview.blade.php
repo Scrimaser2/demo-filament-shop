@@ -4,6 +4,8 @@
     $titleLength = mb_strlen($metaTitle);
     $descriptionLength = mb_strlen($metaDescription);
     $host = parse_url($resultUrl, PHP_URL_HOST) ?: request()->getHost();
+    $path = trim((string) parse_url($resultUrl, PHP_URL_PATH), '/');
+    $breadcrumb = implode(' › ', explode('/', $path));
 @endphp
 
 <div class="catalog-seo-preview" x-data="{ engine: 'google', device: 'desktop' }">
@@ -15,17 +17,31 @@
         <button type="button" class="catalog-preview-toggle" :aria-pressed="device === 'mobile'" @click="device = 'mobile'">Mobile</button>
     </div>
 
-    <div class="catalog-seo-result" :class="`is-${engine} is-${device}`">
-        <div class="catalog-seo-result__site">
-            <img class="catalog-seo-result__favicon" src="{{ $faviconUrl }}" alt="" />
-            <div class="catalog-seo-result__site-copy">
-                <span class="catalog-seo-result__site-name">{{ $siteName }}</span>
-                <span class="catalog-seo-result__url">{{ $host }}</span>
+    <div class="catalog-seo-result" :class="`is-${device}`">
+        <div class="catalog-seo-result__google" x-show="engine === 'google'" x-cloak>
+            <div class="catalog-seo-result__google-site">
+                <img class="catalog-seo-result__google-favicon" src="{{ $faviconUrl }}" alt="" />
+                <div class="catalog-seo-result__google-site-copy">
+                    <span class="catalog-seo-result__google-site-name">{{ $siteName }}</span>
+                    <span class="catalog-seo-result__google-path">{{ $host }}<span class="catalog-seo-result__google-breadcrumb"> › {{ $breadcrumb }}</span></span>
+                </div>
             </div>
-            <span class="catalog-seo-result__path">{{ $resultUrl }}</span>
+            <a class="catalog-seo-result__google-title" href="{{ $resultUrl }}">{{ $effectiveTitle }}</a>
+            @if (filled($effectiveDescription))
+                <p class="catalog-seo-result__google-description">{{ $effectiveDescription }}</p>
+            @endif
         </div>
-        <a class="catalog-seo-result__title" href="{{ $resultUrl }}" tabindex="-1">{{ $effectiveTitle }}</a>
-        <p class="catalog-seo-result__description">{{ $effectiveDescription !== '' ? $effectiveDescription : 'Описание появится после заполнения карточки товара.' }}</p>
+
+        <div class="catalog-seo-result__yandex" x-show="engine === 'yandex'" x-cloak>
+            <img class="catalog-seo-result__yandex-favicon" src="{{ $faviconUrl }}" alt="" />
+            <div class="catalog-seo-result__yandex-copy">
+                <a class="catalog-seo-result__yandex-title" href="{{ $resultUrl }}">{{ $effectiveTitle }}</a>
+                <span class="catalog-seo-result__yandex-path">{{ $host }} › {{ $breadcrumb }}</span>
+                @if (filled($effectiveDescription))
+                    <p class="catalog-seo-result__yandex-description">{{ $effectiveDescription }}</p>
+                @endif
+            </div>
+        </div>
     </div>
 
     <div class="catalog-seo-preview__metrics">

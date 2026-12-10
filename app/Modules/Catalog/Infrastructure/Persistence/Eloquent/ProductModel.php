@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
  * @property string $unit
  * @property int $stock
  * @property string|null $image
+ * @property array<int, string>|null $images
  * @property bool $published
  * @property bool $featured
  * @property-read CategoryModel $category
@@ -35,6 +36,7 @@ final class ProductModel extends Model
     protected $fillable = [
         'name', 'slug', 'sku', 'description', 'category_id', 'brand_id', 'price_minor', 'old_price_minor',
         'currency', 'unit', 'stock', 'image', 'published', 'featured',
+        'images',
         'meta_title', 'meta_description',
     ];
 
@@ -69,7 +71,7 @@ final class ProductModel extends Model
 
     protected function casts(): array
     {
-        return ['published' => 'boolean', 'featured' => 'boolean', 'stock' => 'integer'];
+        return ['published' => 'boolean', 'featured' => 'boolean', 'stock' => 'integer', 'images' => 'array'];
     }
 
     /** @return BelongsTo<CategoryModel, $this> */

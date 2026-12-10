@@ -15,14 +15,15 @@ class OrderModelsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('number')->label('Номер')->searchable()->copyable(),
+                TextColumn::make('number')->label('Номер')->searchable()->sortable()->copyable(),
                 TextColumn::make('user.name')->label('Покупатель')->placeholder('Гость')->searchable()->sortable(),
-                TextColumn::make('customer_name')->label('Клиент')->searchable(),
-                TextColumn::make('phone')->label('Телефон'),
+                TextColumn::make('customer_name')->label('Клиент')->searchable()->sortable(),
+                TextColumn::make('phone')->label('Телефон')->sortable(),
                 TextColumn::make('total_minor')->label('Сумма')->sortable()
                     ->formatStateUsing(fn (int $state): string => number_format($state / 100, 2, ',', ' ').' ₽'),
-                TextColumn::make('status')->label('Статус')->badge()
+                TextColumn::make('status')->label('Статус')->badge()->sortable()
                     ->formatStateUsing(fn (OrderStatus $state): string => $state->label())
                     ->color(fn (OrderStatus $state): string => match ($state) {
                         OrderStatus::New => 'warning',

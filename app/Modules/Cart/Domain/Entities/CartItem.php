@@ -16,6 +16,7 @@ final readonly class CartItem
         public string $currency,
         public string $unit,
         public int $quantity,
+        public ?string $image = null,
     ) {
         if ($productId <= 0 || $priceMinor <= 0 || $quantity <= 0) {
             throw new DomainException('A cart item must have a product, positive price and quantity.');
@@ -24,7 +25,7 @@ final readonly class CartItem
 
     public function withQuantity(int $quantity): self
     {
-        return new self($this->productId, $this->name, $this->slug, $this->priceMinor, $this->currency, $this->unit, $quantity);
+        return new self($this->productId, $this->name, $this->slug, $this->priceMinor, $this->currency, $this->unit, $quantity, $this->image);
     }
 
     public function subtotalMinor(): int

@@ -9,6 +9,7 @@ use DomainException;
 
 final readonly class Product
 {
+    /** @param list<string> $images */
     public function __construct(
         public ?int $id,
         public string $name,
@@ -23,6 +24,7 @@ final readonly class Product
         public ?string $image,
         public bool $published,
         public bool $featured = false,
+        public array $images = [],
     ) {
         if (trim($name) === '' || trim($slug) === '' || trim($sku) === '') {
             throw new DomainException('Product name, slug and SKU are required.');
