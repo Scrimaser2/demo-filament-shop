@@ -1,0 +1,72 @@
+services:
+  demo-shop-filament-laravel:
+    container_name: demo-shop-filament-laravel
+    image: ${BACKEND_IMAGE}:${BACKEND_DEV_TAG}
+    env_file:
+      - ./.env.dev
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    init: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1GB
+          pids: 50    
+    ports:
+      - "127.0.0.1:5000:80"
+#   volumes:
+#     - storagedata:/app/storage
+    depends_on:
+      - postgres-demo-shop-filament
+      - redis-demo-shop-filament
+    networks:
+      - demo-shop-filament
+
+  postgres-demo-shop-filament:
+    image: postgres:17-alpine
+    container_name: postgres-demo-shop-filament
+    pull_policy: missing
+    restart: unless-stopped
+    env_file:
+      - ./.env.postgres
+    volumes:
+      - demo-shop-filament-postgres-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U filament -d filament_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - demo-shop-filament
+
+  redis-demo-shop-filament:
+    image: redis:7-alpine
+    container_name: redis-demo-shop-filament
+    pull_policy: missing
+    restart: unless-stopped
+    ports:
+      - "6381:6379"
+    volumes:
+      - demo-shop-filament-redis-db:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - demo-shop-filament
+
+
+volumes:
+  demo-shop-filament-postgres-db:
+    name: demo-shop-filament-postgres-db
+  demo-shop-filament-redis-db:
+    name: demo-shop-filament-redis-db
+
+
+networks:
+  demo-shop-filament:
+    name: demo-shop-filament
