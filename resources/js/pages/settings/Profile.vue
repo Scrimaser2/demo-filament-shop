@@ -11,7 +11,7 @@ const user = computed(() => page.props.auth.user);
 </script>
 
 <template>
-    <Head title="Личные данные — Крепко" />
+    <Head title="Личные данные — Мастерюга" />
     <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <nav class="mt-5 text-sm text-[#737a7c]" aria-label="Навигация">
             <Link href="/" class="hover:text-[#8a6400]">Главная</Link><span class="mx-2">/</span>

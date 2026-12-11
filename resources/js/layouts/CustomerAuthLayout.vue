@@ -12,7 +12,7 @@ defineProps<{
 <template>
     <div class="min-h-svh bg-[#F4F4F4] px-4 py-8 text-[#181818] sm:px-6 sm:py-12">
         <div class="mx-auto max-w-[480px]">
-            <Link href="/" class="inline-flex items-center gap-2.5" aria-label="Крепко — главная">
+            <Link href="/" class="inline-flex items-center gap-2.5" aria-label="Мастерюга — главная">
                 <BrandLogo descriptor />
             </Link>
 

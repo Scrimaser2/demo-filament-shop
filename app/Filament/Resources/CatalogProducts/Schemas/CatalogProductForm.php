@@ -181,7 +181,7 @@ class CatalogProductForm
                                                     $get('meta_description'),
                                                 ),
                                                 'resultUrl' => route('catalog.show', ['slug' => Str::slug((string) ($get('slug') ?: $get('name') ?: 'товар'))]),
-                                                'siteName' => 'Крепко',
+                                                'siteName' => 'Мастерюга',
                                                 'faviconUrl' => asset('favicon.svg'),
                                             ])
                                             ->dehydrated(false)

@@ -84,7 +84,7 @@ final class ProductPreviewTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('storefront/Product')
                 ->where('preview', false)
-                ->where('seo.title', $product->name.' — Крепко')
+                ->where('seo.title', $product->name.' — Мастерюга')
                 ->where('seo.description', $product->description));
     }
 

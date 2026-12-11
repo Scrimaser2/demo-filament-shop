@@ -174,7 +174,7 @@ const applyDraft = (event: MessageEvent) => {
             ? state.meta_description.trim()
             : '';
     displaySeo.value = {
-        title: title || `${displayProduct.value.name} — Крепко`,
+        title: title || `${displayProduct.value.name} — Мастерюга`,
         description: description || displayProduct.value.description,
     };
 };

@@ -10,7 +10,7 @@ const configuredAppName = import.meta.env.VITE_APP_NAME;
 const appName =
     configuredAppName && configuredAppName !== 'Laravel'
         ? configuredAppName
-        : 'Крепко';
+        : 'Мастерюга';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

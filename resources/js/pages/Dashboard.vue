@@ -8,7 +8,7 @@ const user = computed(() => page.props.auth.user);
 </script>
 
 <template>
-    <Head title="Личный кабинет — Крепко" />
+    <Head title="Личный кабинет — Мастерюга" />
     <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <nav class="mt-5 text-sm text-[#737a7c]" aria-label="Навигация">
             <Link href="/" class="hover:text-[#8a6400]">Главная</Link>
@@ -17,7 +17,7 @@ const user = computed(() => page.props.auth.user);
 
         <section class="mt-4 grid overflow-hidden rounded-xl border border-[#e5e7e8] bg-[#f2f3f0] lg:grid-cols-[minmax(0,1fr)_340px]">
             <div class="flex flex-col items-start justify-center px-6 py-8 sm:px-9 sm:py-10">
-                <p class="text-sm font-semibold text-[#8a6400]">Крепко · для покупателей</p>
+                <p class="text-sm font-semibold text-[#8a6400]">Мастерюга · для покупателей</p>
                 <h1 class="mt-2 text-3xl font-bold tracking-[-.03em] sm:text-4xl">Личный кабинет</h1>
                 <p class="mt-3 max-w-2xl text-sm leading-6 text-[#63696c] sm:text-base">
                     Здравствуйте, {{ user.name }}. Здесь можно управлять личными данными и безопасностью аккаунта.

@@ -19,7 +19,7 @@ final class ProductSeoMetadata
         $metaDescription = trim((string) $metaDescription);
 
         return [
-            'title' => $metaTitle !== '' ? $metaTitle : ($name === '' ? 'Крепко' : $name.' — Крепко'),
+            'title' => $metaTitle !== '' ? $metaTitle : ($name === '' ? 'Мастерюга' : $name.' — Мастерюга'),
             'description' => $metaDescription !== '' ? $metaDescription : $description,
         ];
     }

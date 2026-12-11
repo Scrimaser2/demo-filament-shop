@@ -30,7 +30,7 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Безопасность аккаунта — Крепко" />
+    <Head title="Безопасность аккаунта — Мастерюга" />
 
     <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
     <nav class="mt-5 text-sm text-[#737a7c]" aria-label="Навигация">

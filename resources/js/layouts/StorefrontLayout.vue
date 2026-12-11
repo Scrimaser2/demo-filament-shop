@@ -49,7 +49,7 @@ const previewMode = computed(() => page.props.preview === true);
                 <Link
                     href="/"
                     class="flex shrink-0 items-center gap-2.5"
-                    aria-label="Крепко — главная"
+                    aria-label="Мастерюга — главная"
                     ><BrandLogo descriptor
                 /></Link>
                 <Link
@@ -132,8 +132,8 @@ const previewMode = computed(() => page.props.preview === true);
                 class="mx-auto grid max-w-[1320px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8"
             >
                 <div>
-                    <Link href="/" aria-label="Крепко — главная"
-                        ><BrandLogo inverse descriptor compact
+                    <Link href="/" aria-label="Мастерюга — главная"
+                        ><BrandLogo inverse compact
                     /></Link>
                     <p class="mt-3 text-sm font-semibold text-[#F6B51D]">
                         Строй на совесть.
@@ -162,7 +162,7 @@ const previewMode = computed(() => page.props.preview === true);
             <div
                 class="border-t border-[#303030] px-4 py-4 text-center text-xs text-[#b8b8b8]"
             >
-                © 2026 Крепко. Демонстрационный магазин строительных материалов.
+                © 2026 Мастерюга. Демонстрационный магазин строительных материалов.
             </div>
         </footer>
         <Toaster position="bottom-right" :duration="2500" :visible-toasts="3" />

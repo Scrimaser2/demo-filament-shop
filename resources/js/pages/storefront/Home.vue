@@ -112,7 +112,7 @@ const heroImage = '/images/construction-delivery-v2.png';
                     >Все категории <ArrowRight :size="16"
                 /></Link>
             </div>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 <Link
                     v-for="(category, index) in categories"
                     :key="category.id"
@@ -120,7 +120,7 @@ const heroImage = '/images/construction-delivery-v2.png';
                     class="group overflow-hidden rounded-xl border border-[#e5e7e8] bg-white transition hover:border-[#F6B51D] hover:shadow-sm"
                 >
                     <div
-                        class="category-image h-28 overflow-hidden sm:h-32"
+                        class="category-image aspect-square overflow-hidden"
                         :class="`category-image-${index}`"
                         role="img"
                         :aria-label="category.name"
@@ -158,12 +158,13 @@ const heroImage = '/images/construction-delivery-v2.png';
             </div>
             <div
                 v-if="products.length"
-                class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+                class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4"
             >
                 <ProductCard
                     v-for="product in products"
                     :key="product.id"
                     :product="product"
+                    image-ratio="square"
                 />
             </div>
             <div

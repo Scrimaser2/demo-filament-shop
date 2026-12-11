@@ -15,7 +15,7 @@ import { request } from '@/routes/password';
 defineOptions({
     layout: {
         title: 'Войти в личный кабинет',
-        description: 'Войдите, чтобы управлять данными аккаунта и оформлять покупки в магазине Крепко.',
+        description: 'Войдите, чтобы управлять данными аккаунта и оформлять покупки в магазине Мастерюга.',
     },
 });
 
@@ -26,7 +26,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Вход в личный кабинет — Крепко" />
+    <Head title="Вход в личный кабинет — Мастерюга" />
 
     <div
         v-if="status"

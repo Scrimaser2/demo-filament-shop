@@ -183,7 +183,7 @@ const lastVisibleItem = computed(
                 </div>
                 <div
                     v-if="products.length"
-                    class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"
+                    class="mt-4 grid grid-cols-2 gap-5 sm:grid-cols-2 xl:grid-cols-3"
                 >
                     <ProductCard
                         v-for="product in products"

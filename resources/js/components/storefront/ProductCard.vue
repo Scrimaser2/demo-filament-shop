@@ -22,7 +22,13 @@ export type Product = {
     characteristics?: { name: string; value: string; unit: string | null }[];
 };
 
-const props = defineProps<{ product: Product }>();
+const props = withDefaults(
+    defineProps<{
+        product: Product;
+        imageRatio?: 'landscape' | 'square';
+    }>(),
+    { imageRatio: 'landscape' },
+);
 const imageFailed = ref(false);
 const price = (minor: number) =>
     new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(
@@ -44,7 +50,8 @@ watch(
     >
         <Link :href="`/products/${product.slug}`" class="block">
             <div
-                class="relative grid h-40 place-items-center overflow-hidden bg-white sm:h-48"
+                class="relative grid place-items-center overflow-hidden bg-white"
+                :class="imageRatio === 'square' ? 'aspect-square' : 'h-40 sm:h-48'"
             >
                 <span
                     v-if="product.oldPrice"
